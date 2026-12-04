@@ -52,12 +52,17 @@ final class SyncMetadataStore {
         try commit()
     }
 
-    /// Clears recorded sync history. Used by "reset demo data".
-    func reset() throws {
-        guard let metadata = try fetch() else { return }
-        metadata.lastSuccessfulSync = nil
-        metadata.lastFailedSync = nil
+    /// Phase 7A: "Clear cache": forget which packs are installed and the
+    /// manifest's ETag, so the next sync downloads every pack again.
+    func forgetCatalog() throws {
+        try context.delete(model: CityPackEntity.self)
+        if let metadata = try fetch() { metadata.manifestEtag = nil }
         try commit()
+    }
+
+    /// Phase 7A: changes in the outbox, not yet accepted by the server.
+    func pendingCount() throws -> Int {
+        try context.fetchCount(FetchDescriptor<PendingOperationEntity>())
     }
 
     private func commit() throws {

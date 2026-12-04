@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "entity": "TRIP",
+      "id": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+      "deleted": true,
+      "record": null
+    }
+  ],
+  "cursor": "683802.0",
+  "hasMore": false
+}

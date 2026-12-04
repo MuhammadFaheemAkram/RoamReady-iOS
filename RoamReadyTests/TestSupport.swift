@@ -9,33 +9,122 @@ import Foundation
 import SwiftData
 @testable import RoamReady
 
-/// A deterministic `TravelService` for repository tests: returns fixed DTOs and
-/// can be told to fail with a specific `AppError`.
-nonisolated final class StubTravelService: TravelService {
-    let citiesToReturn: [CityDTO]
-    let placesToReturn: [PlaceDTO]
-    let error: AppError?
+/// A scripted RoamReady API for tests (Phase 7A; replaces v1's StubTravelService).
+///
+/// - THE CATALOG: built from the test's cities and places as REAL city packs
+///   (JSON, gzip, SHA-256 in a manifest), so tests go through the same
+///   PackSync / PackDecoder path as the app. The manifest answers 304 to its own ETag.
+/// - THE SYNC: records every pushed operation and answers APPLIED (or
+///   REJECTED for `rejectTypes`); pulls answer the scripted `pullPages`.
+/// - `error`: every call throws it (e.g. `.offline`).
+@MainActor
+final class ScriptedAPI: RoamReadyAPI {
+    var cities: [CityDTO]
+    var places: [PlaceDTO]
+    var error: AppError?
+    var rejectTypes: Set<String> = []
+    var pullPages: [PullResponseDTO] = []
+    /// Runs when a pull arrives: "the traveller edited something during the sync".
+    var onPull: (() -> Void)?
+    private(set) var pushed: [[String: Any]] = []
+    private(set) var manifestRequests: [String?] = []
+    private(set) var pullCursors: [String?] = []
+    static let etag = "\"m-test\""
 
     init(cities: [CityDTO] = [], places: [PlaceDTO] = [], error: AppError? = nil) {
-        self.citiesToReturn = cities
-        self.placesToReturn = places
+        self.cities = cities
+        self.places = places
         self.error = error
     }
 
-    func cities() async throws -> [CityDTO] {
-        if let error { throw error }
-        return citiesToReturn
+    var pushedTypes: [String] { pushed.compactMap { $0["type"] as? String } }
+
+    /// v1's bundled catalog (5 cities, 20 places), served as packs.
+    static func bundled() -> ScriptedAPI {
+        func load<T: Decodable>(_ name: String) -> T {
+            let url = Bundle.main.url(forResource: name, withExtension: "json")!
+            return try! JSONDecoder().decode(T.self, from: Data(contentsOf: url))
+        }
+        return ScriptedAPI(cities: load("cities"), places: load("places"))
     }
 
-    func cityDetails(id: String) async throws -> CityDTO {
+    func login(email: String, password: String, installationId: String) async throws -> TokenResponseDTO { throw error ?? .offline }
+    func register(_ body: RegisterRequestDTO) async throws { throw error ?? .offline }
+    func logout(refreshToken: String) async throws {}
+    func me() async throws -> MeDTO { throw error ?? .offline }
+
+    func packManifest(etag: String?) async throws -> (manifest: PackManifestDTO?, etag: String?) {
         if let error { throw error }
-        guard let match = citiesToReturn.first(where: { $0.id == id }) else { throw AppError.notFound }
-        return match
+        manifestRequests.append(etag)
+        if etag == Self.etag { return (nil, etag) }
+        let entries = try cities.map { city -> [String: Any] in
+            let json = try packJSON(for: city)
+            return ["cityId": city.id, "cityName": city.name, "version": city.version, "sha256": PackDecoder.sha256Hex(json),
+                    "url": "/static/packs/\(city.id).json.gz", "gzipBytes": 0, "placeCount": places.filter { $0.cityId == city.id }.count]
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["format": 2, "packs": entries])
+        return (try JSONDecoder().decode(PackManifestDTO.self, from: data), Self.etag)
     }
 
-    func places(cityId: String) async throws -> [PlaceDTO] {
+    func downloadPack(path: String) async throws -> Data {
         if let error { throw error }
-        return placesToReturn.filter { $0.cityId == cityId }
+        let id = String(path.dropFirst("/static/packs/".count).dropLast(".json.gz".count))
+        guard let city = cities.first(where: { $0.id == id }) else { throw AppError.notFound }
+        return TestGzip.compress(try packJSON(for: city))
+    }
+
+    func push(operations: [Data]) async throws -> PushResponseDTO {
+        if let error { throw error }
+        var results: [[String: Any]] = []
+        for data in operations {
+            let operation = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+            pushed.append(operation)
+            let type = operation["type"] as! String
+            var result: [String: Any] = ["opId": operation["opId"]!, "status": "APPLIED"]
+            if rejectTypes.contains(type) {
+                result = ["opId": operation["opId"]!, "status": "REJECTED", "reason": "TEST", "message": "Refused by the test."]
+            }
+            results.append(result)
+        }
+        return try JSONDecoder().decode(PushResponseDTO.self, from: JSONSerialization.data(withJSONObject: ["results": results]))
+    }
+
+    func pull(cursor: String?) async throws -> PullResponseDTO {
+        if let error { throw error }
+        pullCursors.append(cursor)
+        onPull?()
+        if !pullPages.isEmpty { return pullPages.removeFirst() }
+        return try JSONDecoder().decode(PullResponseDTO.self, from: Data(#"{"changes":[],"cursor":"1.0","hasMore":false}"#.utf8))
+    }
+
+    private func packJSON(for city: CityDTO) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        struct Pack: Encodable { let format: Int; let city: CityDTO; let places: [PlaceDTO] }
+        return try encoder.encode(Pack(format: 2, city: city, places: places.filter { $0.cityId == city.id }))
+    }
+}
+
+/// GZIP for tests: the header, raw deflate (`NSData.compressed(using: .zlib)`),
+/// and the CRC-32 + size trailer, so the app's Gunzip reads real gzip.
+nonisolated enum TestGzip {
+    static func compress(_ data: Data) -> Data {
+        var out = Data([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff])
+        out.append(try! (data as NSData).compressed(using: .zlib) as Data)
+        var crc = crc32(data).littleEndian
+        var size = UInt32(truncatingIfNeeded: data.count).littleEndian
+        out.append(Data(bytes: &crc, count: 4))
+        out.append(Data(bytes: &size, count: 4))
+        return out
+    }
+
+    static func crc32(_ data: Data) -> UInt32 {
+        var crc: UInt32 = 0xffffffff
+        for byte in data {
+            crc ^= UInt32(byte)
+            for _ in 0..<8 { crc = (crc & 1) == 1 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1 }
+        }
+        return ~crc
     }
 }
 
@@ -45,7 +134,7 @@ enum Fixtures {
         CityDTO(id: id, name: name, country: country, description: "desc", imageURL: nil, travelTips: ["tip"])
     }
 
-    static func placeDTO(id: String, cityId: String, name: String = "Place", category: String = "landmark", rating: Double = 4.5) -> PlaceDTO {
+    static func placeDTO(id: String, cityId: String, name: String = "Place", category: String = "LANDMARK", rating: Double = 4.5) -> PlaceDTO {
         PlaceDTO(id: id, cityId: cityId, name: name, description: "desc", category: category, imageURL: nil, rating: rating)
     }
 }
@@ -66,8 +155,12 @@ final class TestWorld {
     let metadataStore: SyncMetadataStore
     let settingsStore: SettingsStore
 
-    let service: StubTravelService
+    let api: ScriptedAPI
     let networkMonitor: FakeNetworkMonitor
+    let session: AuthSession
+    let writer: LocalWriter
+    let packSync: PackSync
+    let engine: SyncEngine
 
     let cityRepository: CityRepositoryImpl
     let placeRepository: PlaceRepositoryImpl
@@ -94,22 +187,33 @@ final class TestWorld {
         // Unique suite per instance keeps settings tests isolated.
         self.settingsStore = SettingsStore(defaults: UserDefaults(suiteName: "test.\(UUID().uuidString)")!)
 
-        self.service = StubTravelService(cities: cities, places: places, error: serviceError)
+        self.api = ScriptedAPI(cities: cities, places: places, error: serviceError)
         self.networkMonitor = FakeNetworkMonitor()
+        let session = AuthSession(
+            store: InMemoryTokenStore(AuthTokens(accessToken: "a", refreshToken: "r")),
+            accountStore: InMemoryAccountStore(Account(id: "u1", email: "t@example.com", name: "Tester"))
+        )
+        self.session = session
+        // No scheduler: tests run the sync themselves (`engine.sync()`).
+        self.writer = LocalWriter(context: context, observer: observer)
+        self.packSync = PackSync(api: api, context: context, observer: observer, clock: clock)
+        self.engine = SyncEngine(
+            api: api, context: context, observer: observer, packSync: packSync,
+            isLoggedIn: { session.isLoggedIn }, clock: clock
+        )
 
         self.cityRepository = CityRepositoryImpl(
-            store: cityStore, service: service, observer: observer, settings: settingsStore, clock: clock
+            store: cityStore, packSync: packSync, observer: observer, settings: settingsStore, clock: clock
         )
         self.placeRepository = PlaceRepositoryImpl(
-            store: placeStore, cityStore: cityStore, service: service, observer: observer, clock: clock
+            store: placeStore, cityStore: cityStore, packSync: packSync, writer: writer, observer: observer, clock: clock
         )
-        self.savedPlaceRepository = SavedPlaceRepositoryImpl(store: placeStore, observer: observer)
-        self.itineraryRepository = ItineraryRepositoryImpl(store: itineraryStore, observer: observer, clock: clock)
+        self.savedPlaceRepository = SavedPlaceRepositoryImpl(store: placeStore, writer: writer, observer: observer, clock: clock)
+        self.itineraryRepository = ItineraryRepositoryImpl(store: itineraryStore, writer: writer, observer: observer, clock: clock)
         self.settingsRepository = SettingsRepositoryImpl(store: settingsStore)
         self.syncRepository = SyncRepositoryImpl(
             cityStore: cityStore, placeStore: placeStore, itineraryStore: itineraryStore,
-            metadataStore: metadataStore,
-            cityRepository: cityRepository, placeRepository: placeRepository,
+            metadataStore: metadataStore, engine: engine,
             networkMonitor: networkMonitor, settings: settingsStore, observer: observer, clock: clock
         )
     }
@@ -133,5 +237,12 @@ func waitUntil(timeout: Duration = .seconds(2), _ condition: @MainActor () -> Bo
     while !condition() {
         if clock.now >= deadline { return }
         try? await Task.sleep(for: .milliseconds(10))
+    }
+}
+
+extension TestWorld {
+    /// The outbox, oldest first: (type, entityId).
+    func outbox() throws -> [(type: String, entityId: String)] {
+        try context.fetch(FetchDescriptor<PendingOperationEntity>(sortBy: [SortDescriptor(\.sequence)])).map { ($0.type, $0.entityId) }
     }
 }

@@ -12,11 +12,15 @@ import Foundation
 @MainActor
 final class SavedPlaceRepositoryImpl: SavedPlaceRepository {
     private let store: PlaceStore
+    private let writer: LocalWriter
     private let observer: PersistenceObserver
+    private let clock: DateProvider
 
-    init(store: PlaceStore, observer: PersistenceObserver) {
+    init(store: PlaceStore, writer: LocalWriter, observer: PersistenceObserver, clock: DateProvider) {
         self.store = store
+        self.writer = writer
         self.observer = observer
+        self.clock = clock
     }
 
     func observeSavedPlaces() -> AsyncStream<[Place]> {
@@ -27,6 +31,6 @@ final class SavedPlaceRepositoryImpl: SavedPlaceRepository {
     }
 
     func removeSaved(placeId: String) throws {
-        try store.setSaved(id: placeId, isSaved: false)
+        try SavedPlaces.set(placeId: placeId, isSaved: false, store: store, writer: writer, now: clock.now)
     }
 }

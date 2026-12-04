@@ -1,0 +1,77 @@
+{
+  "changes": [
+    {
+      "entity": "SAVED_PLACE",
+      "id": "belem-tower",
+      "deleted": false,
+      "record": {
+        "placeId": "belem-tower",
+        "cityId": "lisbon",
+        "name": "Belém Tower",
+        "description": "A riverside symbol of Portugal's Age of Discovery.",
+        "category": "LANDMARK",
+        "imageUrl": "https://images.unsplash.com/photo-1555881400-69a2384ed2e6",
+        "rating": 4.6,
+        "latitude": 38.6916,
+        "longitude": -9.216,
+        "cityName": "Lisbon",
+        "savedAt": "2026-12-04T17:14:46.276Z"
+      }
+    },
+    {
+      "entity": "TRIP",
+      "id": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+      "deleted": false,
+      "record": {
+        "id": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+        "cityId": "lisbon",
+        "title": "Lisbon weekend",
+        "ownerId": "bf55eac4-31c7-4913-b189-931f774c7029",
+        "role": "OWNER",
+        "startDate": null,
+        "endDate": null,
+        "createdAt": "2026-12-04T17:14:46.252Z",
+        "updatedAt": "2026-12-04T17:14:46.252Z"
+      }
+    },
+    {
+      "entity": "MEMBER",
+      "id": "da65af50-0889-4b5d-b89b-bf36b7a4ec30:bf55eac4-31c7-4913-b189-931f774c7029",
+      "deleted": false,
+      "record": {
+        "tripId": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+        "userId": "bf55eac4-31c7-4913-b189-931f774c7029",
+        "name": "Fixture Traveller",
+        "role": "OWNER",
+        "joinedAt": "2026-12-04T17:14:46.298Z"
+      }
+    },
+    {
+      "entity": "STOP",
+      "id": "fe2d8655-9f14-4b06-8156-ac57e813099c",
+      "deleted": false,
+      "record": {
+        "placeId": "belem-tower",
+        "cityId": "lisbon",
+        "name": "Belém Tower",
+        "description": "A riverside symbol of Portugal's Age of Discovery.",
+        "category": "LANDMARK",
+        "imageUrl": "https://images.unsplash.com/photo-1555881400-69a2384ed2e6",
+        "rating": 4.6,
+        "latitude": 38.6916,
+        "longitude": -9.216,
+        "id": "fe2d8655-9f14-4b06-8156-ac57e813099c",
+        "tripId": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+        "sortKey": "V",
+        "visited": true,
+        "visitedAt": "2026-12-04T17:14:46.329Z",
+        "dayIndex": null,
+        "note": null,
+        "addedAt": "2026-12-04T17:14:46.252Z",
+        "updatedAt": "2026-12-04T17:14:46.252Z"
+      }
+    }
+  ],
+  "cursor": "683798.0",
+  "hasMore": false
+}

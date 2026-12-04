@@ -21,7 +21,7 @@ enum PlaceMapper {
             rating: dto.rating,
             isSaved: isSaved,
             lastUpdated: now
-        )
+        ).withPackFields(dto)
     }
 
     /// Refreshes remote-owned fields while deliberately preserving `isSaved`,
@@ -35,6 +35,7 @@ enum PlaceMapper {
         entity.imageURLString = dto.imageURL
         entity.rating = dto.rating
         entity.lastUpdated = now
+        entity.withPackFields(dto)
     }
 
     static func toDomain(_ entity: PlaceEntity) -> Place {
@@ -49,5 +50,16 @@ enum PlaceMapper {
             isSaved: entity.isSaved,
             cityName: entity.cityName
         )
+    }
+}
+
+extension PlaceEntity {
+    /// Phase 7A: the fields only the API sends.
+    @discardableResult
+    func withPackFields(_ dto: PlaceDTO) -> PlaceEntity {
+        latitude = dto.latitude
+        longitude = dto.longitude
+        attribution = dto.attribution
+        return self
     }
 }

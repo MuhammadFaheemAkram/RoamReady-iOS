@@ -8,12 +8,15 @@
 import SwiftUI
 
 /// Detail for a single itinerary: an ordered, reorderable list of stops that can
-/// be marked visited or removed, plus a sheet to add saved places. All offline.
+/// be marked visited or removed, plus a sheet to add saved places. All offline;
+/// Phase 7A: synced, renamable, and read-only for a viewer.
 struct ItineraryDetailView: View {
     let itineraryId: String
     @Environment(AppEnvironment.self) private var environment
     @State private var model: ItineraryDetailViewModel
     @State private var showAdd = false
+    @State private var showRename = false
+    @State private var newTitle = ""
 
     init(itineraryId: String) {
         self.itineraryId = itineraryId
@@ -33,12 +36,32 @@ struct ItineraryDetailView: View {
         .navigationTitle(model.state.itinerary?.title ?? "Itinerary")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { EditButton() }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showAdd = true } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("Add place")
-                    .disabled(model.state.addablePlaces.isEmpty)
+            // Phase 7A: a VIEWER (a trip shared with them) only looks.
+            if model.state.itinerary?.canEdit ?? false {
+                ToolbarItem(placement: .topBarTrailing) { EditButton() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showAdd = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Add place")
+                        .disabled(model.state.addablePlaces.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        newTitle = model.state.itinerary?.title ?? ""
+                        showRename = true
+                    } label: { Image(systemName: "pencil") }
+                        .accessibilityLabel("Rename trip")
+                }
             }
+        }
+        .alert("Rename trip", isPresented: $showRename) {
+            TextField("Trip title", text: $newTitle)
+            Button("Save") { model.renameTrip(to: newTitle) }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Not saved", isPresented: Binding(get: { model.state.errorMessage != nil }, set: { if !$0 { model.dismissError() } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.state.errorMessage ?? "")
         }
         .task { await model.observe(environment: environment) }
         .sheet(isPresented: $showAdd) {
@@ -55,6 +78,13 @@ struct ItineraryDetailView: View {
                         .foregroundStyle(Theme.Color.secondaryText)
                 }
             } else {
+                if !itinerary.isOwner {
+                    Section {
+                        Text("Shared with you · \(itinerary.role.lowercased())")
+                            .font(Theme.Font.caption)
+                            .foregroundStyle(Theme.Color.secondaryText)
+                    }
+                }
                 Section {
                     ForEach(itinerary.places) { stop in
                         StopRow(stop: stop) { model.toggleVisited(stop) }
@@ -64,11 +94,11 @@ struct ItineraryDetailView: View {
                                 }
                             }
                     }
-                    .onMove { offsets, destination in
+                    .onMove(perform: itinerary.canEdit ? { offsets, destination in
                         var stops = itinerary.places
                         stops.move(fromOffsets: offsets, toOffset: destination)
                         model.reorderStops(stops.map(\.id))
-                    }
+                    } : nil)
                 } footer: {
                     Text("Tap a stop to mark it visited. Use Edit to reorder or remove.")
                 }

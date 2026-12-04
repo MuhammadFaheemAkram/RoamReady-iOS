@@ -21,13 +21,13 @@ UI-facing types (`@MainActor` stores/VMs), `nonisolated Sendable` value types, `
 Sync Center tests passed but the test host hung on exit. An unstructured `Task` inside an `AsyncStream` builder (watching connectivity) wasn't torn down when its consumer was cancelled, leaking a live task. Fix: observe connectivity with a structured `async let` loop tied to the view's task. Lesson: prefer scoped/structured concurrency over detached `Task {}` for long-lived observation.
 
 ### Q: How is connectivity handled?
-`NetworkMonitor` is a protocol with a real `NWPathMonitor` impl and a togglable fake for the demo. It's observable input, not a gate. `ConnectivityAwareTravelService` makes the toggle coherent: offline shows the banner *and* fails syncs gracefully.
+`NetworkMonitor` is a protocol with a real `NWPathMonitor` impl and a togglable fake for previews and tests. It's observable input, not a gate: offline shows the banner, a sync fails fast, and my changes wait in the outbox (Phase 7A).
 
 ### Q: How does the cache know it's stale?
 `CachePolicy` turns `lastUpdated` + `now` into `CacheStatus` (fresh → stale at the halfway point → expired past the window). It's pure and time-injected, so transitions are unit-tested exactly. Freshness is computed at read time.
 
 ### Q: What happens to saved data when the cache is cleared?
-Clear-cache deletes cached cities and unsaved places but detaches and preserves saved places, so the Saved tab keeps working offline. Reset Demo Data wipes everything and re-seeds.
+Clear-cache deletes cached cities and unsaved places but detaches and preserves saved places, so the Saved tab keeps working offline. Trips are kept as well; signing out is what removes my data from the device.
 
 ### Q: Why SwiftData over Core Data?
 Same proven storage engine (SwiftData wraps Core Data), with type-safe declarative APIs. If we needed custom migrations or `NSFetchedResultsController`, we could drop to Core Data without changing the persistence concept.

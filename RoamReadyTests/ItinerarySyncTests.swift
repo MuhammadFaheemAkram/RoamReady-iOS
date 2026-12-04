@@ -100,7 +100,7 @@ struct SyncCenterViewModelTests {
 
     @Test("manual sync populates the store and records success")
     func syncSuccess() async {
-        let env = AppEnvironment.preview()   // empty
+        let env = AppEnvironment.preview(api: ScriptedAPI.bundled())   // empty
         let (model, task) = makeModel(env)
         defer { task.cancel() }
 
@@ -153,7 +153,33 @@ struct SyncCenterViewModelTests {
         defer { task.cancel() }
         await waitUntil { model.state.isOnline == true }
 
+        #expect(model.state.canSimulateOffline)
         model.setOnline(false)
+        await waitUntil { model.state.isOnline == false }
+        #expect(model.state.isOnline == false)
+    }
+
+    @Test("the real app has no fake switch: its true connectivity, no 'simulated' log")
+    func noSwitchWithoutDemoControl() async {
+        let monitor = FakeNetworkMonitor()
+        let env = AppEnvironment(
+            modelContainer: PersistenceController.makeContainer(inMemory: true),
+            api: OfflineRoamReadyAPI(),
+            session: AuthSession(store: InMemoryTokenStore(nil), accountStore: InMemoryAccountStore(nil)),
+            networkMonitor: monitor,
+            demoNetworkControl: nil,   // like `live()`
+            settingsDefaults: UserDefaults(suiteName: "roamready.test.\(UUID().uuidString)") ?? .standard,
+            clock: SystemDateProvider(),
+            seedsBundledCatalog: false
+        )
+        let (model, task) = makeModel(env)
+        defer { task.cancel() }
+
+        #expect(model.state.canSimulateOffline == false)
+        model.setOnline(false)
+        #expect(model.state.log.isEmpty)
+        // It still follows the device's real connectivity.
+        monitor.setOnline(false)
         await waitUntil { model.state.isOnline == false }
         #expect(model.state.isOnline == false)
     }

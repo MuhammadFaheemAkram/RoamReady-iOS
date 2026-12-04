@@ -4,6 +4,8 @@
 
 > Built with SwiftUI, SwiftData, `@Observable`, and async/await on iOS 17+ (Swift 6 language mode).
 
+**This branch (`feature/api-binding`, Phase 7A)** connects the app to the real RoamReady API (`~/BitFuse/Python/roamready-api`): accounts, offline city packs, and saved places and trips synced across devices. `main` keeps the original fake-service version. See [Backend integration](docs/BACKEND_INTEGRATION.md) and [Phase 7A](docs/PHASE_7A_SUMMARY.md).
+
 ---
 
 ## Why Offline-First?
@@ -14,7 +16,7 @@ Travelers frequently lose connectivity — planes, subways, foreign SIMs, dead z
 
 ```
 UI observes SwiftData (local) through an AsyncStream.
-The fake remote API NEVER drives the UI directly.
+The remote API NEVER drives the UI directly.
 Remote → Repository → write to SwiftData → SwiftData emits → UI updates.
 ```
 
@@ -30,7 +32,7 @@ User opens screen
   → Repository observes SwiftData (AsyncStream)
   → SwiftData emits cached data immediately  → UI shows cached data
 User refreshes / auto-sync fires
-  → Repository calls FakeTravelService
+  → Repository calls the RoamReady API (sync engine / city packs)
   → Repository writes response into SwiftData
   → SwiftData emits updated data  → UI updates automatically
 ```
@@ -45,7 +47,11 @@ User refreshes / auto-sync fires
 - **Saved Places** — fully offline, grouped by city.
 - **Itinerary** — build a trip plan from saved places (reorder, mark visited), fully offline.
 - **Sync Center** — online/offline status, last sync times, cached counts, cache freshness, manual sync, clear cache.
-- **Settings** — appearance, auto-sync, cache expiration.
+- **Settings** — appearance, auto-sync, cache expiration, account and sign out.
+- (7A) **Accounts** — sign in or create an account; the app is behind a session gate.
+- (7A) **City packs** — the catalog downloads as offline packs: one manifest check, only changed cities, each verified with SHA-256.
+- (7A) **Synced trips** — saved places and trips sync across devices through an outbox (works offline, sends later) and a pull cursor.
+- (7A) **Trip editing** — rename, delete and drag stops into a new order; trips shared with you show your role (a viewer can't edit).
 
 ---
 
@@ -61,8 +67,8 @@ User refreshes / auto-sync fires
 | Persistence | **SwiftData** (single source of truth) |
 | Preferences | `@AppStorage` behind a settings store |
 | Dependency injection | Protocol-based constructor injection + `AppEnvironment` composition root |
-| Networking | Protocol service + bundled JSON + simulated delay (`FakeTravelService`) |
-| Connectivity | `NetworkMonitor` abstraction (`NWPathMonitor`-backed real + fake toggle) |
+| Networking | (7A) `URLSession` + async/await `APIClient`, Keychain tokens with single-flight refresh |
+| Connectivity | `NetworkMonitor` abstraction (`NWPathMonitor` in the app, a togglable fake in previews and tests) |
 | Navigation | `NavigationStack` + type-safe `Route` enum |
 | Testing | Swift Testing (`@Test`, `#expect`) with protocol fakes |
 
@@ -75,7 +81,7 @@ RoamReady uses a layered, unidirectional architecture:
 - **View** (SwiftUI, mostly stateless) renders state and sends intents.
 - **ViewModel** (`@Observable`, `@MainActor`) exposes read-only state.
 - **UseCase** encodes a single unit of business logic.
-- **Repository** (protocol) hides data sources: fake API, SwiftData, settings.
+- **Repository** (protocol) hides data sources: the API (through the sync engine), SwiftData, settings.
 - **SwiftData** is the local single source of truth; it emits changes via `AsyncStream`.
 
 DTO (Codable) ↔ persistence model (`@Model`) ↔ domain model (plain `struct`) are kept separate with mapper functions between them.
@@ -90,17 +96,19 @@ RoamReady/
 ├── Core/
 │   ├── Common/         Result/AppError, Clock, RelativeTime, extensions
 │   ├── DesignSystem/   Theme + reusable components
-│   ├── Networking/     TravelService protocol, FakeTravelService, DTOs, JSON
+│   ├── Auth/           (7A) Keychain tokens, account, installation id
+│   ├── Networking/     (7A) APIClient, RoamReadyAPI, DTOs; bundled JSON for previews
 │   ├── Persistence/    ModelContainer, @Model types (incl. SyncMetadata), stores
 │   ├── Storage/        SettingsStore
-│   ├── Sync/           SyncCoordinator, CachePolicy, CacheStatus, NetworkMonitor
+│   ├── Sync/           (7A) SyncEngine, LocalWriter, Operations, PackSync, LegacyDataQueue; NetworkMonitor
 │   └── Navigation/     Route enum, Router
 ├── Domain/
 │   ├── Model/          City, Place, PlaceCategory, Itinerary, SyncState, CacheStatus
+│   ├── Order/          (7A) FractionalIndex (sort keys)
 │   ├── Repository/     protocols
 │   └── UseCase/
 ├── Data/               Mapper/, Repository/ implementations
-├── Feature/            Explore/ CityDetail/ Places/ Saved/ Itinerary/ SyncCenter/ Settings/
+├── Feature/            Auth/ Explore/ CityDetail/ Places/ Saved/ Itinerary/ SyncCenter/ Settings/
 └── DI/                 AppEnvironment.swift
 ```
 
@@ -112,7 +120,8 @@ RoamReady/
 
 1. Open `RoamReady.xcodeproj` in Xcode 16 or later.
 2. Select an iOS 17+ simulator (e.g. iPhone 17).
-3. Build & run (`⌘R`).
+3. Start the RoamReady API on port 8010 (see [Backend integration](docs/BACKEND_INTEGRATION.md)).
+4. Build & run (`⌘R`), then sign in (demo account: `demo@roamready.app`, password `DEMO_USER_PASSWORD` in the API's `.env`).
 
 From the command line:
 
@@ -122,9 +131,9 @@ xcodebuild build -project RoamReady.xcodeproj -scheme RoamReady -destination 'pl
 
 ---
 
-## How the Fake API / Demo Data Works
+## The API (7A)
 
-The app never talks to a real backend. A `TravelService` protocol is implemented by `FakeTravelService`, which decodes **bundled JSON**, simulates latency with `Task.sleep`, and offers toggles to simulate errors and an offline network. A `ConnectivityAwareTravelService` decorator ties the fake network toggle to real request failures. This is arranged so a real `URLSession` implementation could replace the fake with **no changes to callers**.
+Up to Phase 6 a `FakeTravelService` decoded **bundled JSON** with a simulated delay. Phase 7A replaced it with `RoamReadyAPI` (`URLSession`) against the RoamReady API, without changing the central rule: repositories still write responses to SwiftData first, and the UI still only observes SwiftData. The catalog arrives as city packs; saved places and trips sync through an outbox of operations (push, then pull with a cursor). The bundled JSON is kept for SwiftUI previews only. Run the API and point the app at it as described in [Backend integration](docs/BACKEND_INTEGRATION.md).
 
 ## How Local Persistence Works
 
@@ -138,7 +147,7 @@ SwiftData is a modern Swift-native wrapper built **on top of Core Data**. Each `
 
 ## Testing
 
-Swift Testing with protocol-based fakes and an in-memory `ModelContainer` — **52 tests across 11 suites**. Coverage includes cache-status calculation, refresh-writes-to-store, save/unsave, search/filter, sync-state calculation, clear-cache, settings updates, SwiftData CRUD, and ViewModel behavior. See [docs/TESTING.md](docs/TESTING.md).
+Swift Testing with protocol-based fakes and an in-memory `ModelContainer` — **65 tests across 14 suites**. Coverage includes cache-status calculation, refresh-writes-to-store, save/unsave, search/filter, sync-state calculation, clear-cache, settings updates, SwiftData CRUD, and ViewModel behavior. 7A adds API contract tests on recorded answers, the sort-key port checked against the server's own outputs, the pack decoder, the sync engine against a scripted API, and the v1 upgrade. See [docs/TESTING.md](docs/TESTING.md).
 
 ---
 
@@ -152,7 +161,8 @@ Swift Testing with protocol-based fakes and an in-memory `ModelContainer` — **
 
 **Project**:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), [docs/LEARNING_NOTES.md](docs/LEARNING_NOTES.md), [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md), [docs/ROADMAP.md](docs/ROADMAP.md).
-- Per-phase learning summaries: [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) … [`docs/PHASE_6_SUMMARY.md`](docs/PHASE_6_SUMMARY.md).
+- [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md) — running the app against the RoamReady API.
+- Per-phase learning summaries: [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) … [`docs/PHASE_6_SUMMARY.md`](docs/PHASE_6_SUMMARY.md), [`docs/PHASE_7A_SUMMARY.md`](docs/PHASE_7A_SUMMARY.md).
 
 ---
 
@@ -168,7 +178,7 @@ See [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) for the full gallery (including S
 
 ## Roadmap
 
-Built in six strict phases: Foundation → Data/Offline foundation → Explore + City Detail → Places + Saved → Itinerary + Sync Center → Settings + Docs + CI. See `docs/ROADMAP.md`.
+Built in six strict phases: Foundation → Data/Offline foundation → Explore + City Detail → Places + Saved → Itinerary + Sync Center → Settings + Docs + CI. Phase 7A (this branch) connects the RoamReady API; Phase 7B adds shared trips, trip planning, "Near me" and push. See `docs/ROADMAP.md`.
 
 ---
 

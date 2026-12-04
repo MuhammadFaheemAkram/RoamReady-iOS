@@ -7,7 +7,7 @@ CityDTO   (Codable, wire shape)   ── CityMapper ──▶   CityEntity   (@M
 PlaceDTO  (Codable, wire shape)   ── PlaceMapper ─▶   PlaceEntity  (@Model, SwiftData)   ── PlaceMapper ─▶   Place  (domain, Sendable)
 ```
 
-- **DTO** — matches the bundled JSON / a future API. Decodable only.
+- **DTO** — matches the RoamReady API (7A: city packs, sync records; the bundled JSON for previews uses the same shape). Decodable only.
 - **Entity** — the on-device SwiftData `@Model`. Adds persistence concerns (`lastUpdated`, `isSaved`, relationships, denormalized `cityName`).
 - **Domain** — a plain `Sendable` value type the UI observes. Adds derived state (`City.cacheStatus`).
 
@@ -20,6 +20,7 @@ PlaceDTO  (Codable, wire shape)   ── PlaceMapper ─▶   PlaceEntity  (@Mod
 | `name`, `country`, `summary` | `summary` avoids the `NSObject.description` clash (SwiftData bridges to Core Data) |
 | `imageURLString`, `travelTips` | |
 | `lastUpdated` | basis for cache freshness |
+| `latitude`, `longitude`, `timeZone`, `placeCount`, `version` | 7A, from the city pack |
 | `places` | `@Relationship(deleteRule: .cascade, inverse: \PlaceEntity.city)` |
 
 ### `PlaceEntity`
@@ -30,13 +31,25 @@ PlaceDTO  (Codable, wire shape)   ── PlaceMapper ─▶   PlaceEntity  (@Mod
 | `name`, `summary`, `categoryRaw`, `imageURLString`, `rating` | |
 | `isSaved` | user-owned; never overwritten by a refresh |
 | `lastUpdated` | |
+| `latitude`, `longitude`, `attribution` | 7A (`attribution`: "© OpenStreetMap contributors" for imported places) |
 | `city` | inverse to `CityEntity.places` |
 
 ### `ItineraryEntity` / `ItineraryPlaceEntity`
 A trip plan and its ordered stops. `ItineraryEntity.places` cascades to `ItineraryPlaceEntity`; each stop stores `placeId`, `name`, `isVisited`, and `order`.
 
+Phase 7A: ids are the server's (lowercase UUIDs). `ItineraryEntity.role` is my role in the trip (OWNER / EDITOR / VIEWER). Each stop gains `sortKey` (a fractional key: stops are ordered by `sortKey`, then `id`, in byte order), `visitedAt`, and its coordinates. `order` is v1's position, used once to give v1's stops their first keys.
+
 ### `SyncMetadata`
-A single-row model holding `lastSuccessfulSync` / `lastFailedSync`, observed by the Sync Center.
+A single-row model holding `lastSuccessfulSync` / `lastFailedSync`, observed by the Sync Center. Phase 7A adds the pull cursor, the manifest ETag, the last refused change (`lastError`) and `legacyQueued` (v1's data was queued for upload).
+
+### `PendingOperationEntity` (7A)
+The outbox: one row per operation not yet accepted by the server. `opId` (`@Attribute(.unique)`, made once, so a retried push is the same push), `type`, `entityId`, `payload` (the exact JSON sent), `createdAt`, and `sequence` (send order).
+
+### `CityPackEntity` (7A)
+Which pack of each city is installed: `cityId` (unique), `version`, `sha256`, `installedAt`. A city whose manifest hash differs is downloaded again.
+
+### Upgrading v1's store
+Every new property has a default value, so SwiftData migrates the v1 store in place (lightweight migration). v1's data is then queued for upload once, at start-up, by `LegacyDataQueue` (see `PHASE_7A_SUMMARY.md`).
 
 ## Domain types
 

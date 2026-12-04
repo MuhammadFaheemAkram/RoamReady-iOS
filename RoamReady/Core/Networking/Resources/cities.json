@@ -4,7 +4,7 @@
     "name": "Paris",
     "country": "France",
     "description": "The City of Light, famed for its art, cafés, and iconic boulevards along the Seine.",
-    "imageURL": "https://picsum.photos/seed/roamready-paris/800/600",
+    "imageUrl": "https://picsum.photos/seed/roamready-paris/800/600",
     "travelTips": [
       "Buy a Navigo pass for unlimited metro and bus rides.",
       "Many museums are free on the first Sunday of each month.",
@@ -16,7 +16,7 @@
     "name": "Tokyo",
     "country": "Japan",
     "description": "A dazzling blend of ultramodern skylines and centuries-old temples and gardens.",
-    "imageURL": "https://picsum.photos/seed/roamready-tokyo/800/600",
+    "imageUrl": "https://picsum.photos/seed/roamready-tokyo/800/600",
     "travelTips": [
       "Get a Suica or Pasmo IC card for trains, buses, and convenience stores.",
       "Cash is still king in many small shops and restaurants.",
@@ -28,7 +28,7 @@
     "name": "New York",
     "country": "United States",
     "description": "The city that never sleeps — world-class museums, parks, and skyline views at every turn.",
-    "imageURL": "https://picsum.photos/seed/roamready-newyork/800/600",
+    "imageUrl": "https://picsum.photos/seed/roamready-newyork/800/600",
     "travelTips": [
       "A 7-day unlimited MetroCard or OMNY pays off after about 12 rides.",
       "Tipping 18–20% is customary at restaurants.",
@@ -40,7 +40,7 @@
     "name": "Rome",
     "country": "Italy",
     "description": "An open-air museum where ancient ruins, Baroque fountains, and espresso culture meet.",
-    "imageURL": "https://picsum.photos/seed/roamready-rome/800/600",
+    "imageUrl": "https://picsum.photos/seed/roamready-rome/800/600",
     "travelTips": [
       "Refill your bottle at the free 'nasoni' fountains across the city.",
       "Book Colosseum and Vatican tickets online to skip long queues.",
@@ -52,7 +52,7 @@
     "name": "Barcelona",
     "country": "Spain",
     "description": "Gaudí's surreal architecture, Mediterranean beaches, and a legendary food scene.",
-    "imageURL": "https://picsum.photos/seed/roamready-barcelona/800/600",
+    "imageUrl": "https://picsum.photos/seed/roamready-barcelona/800/600",
     "travelTips": [
       "Buy a T-casual card for 10 metro or bus journeys at a discount.",
       "Lunch is typically served from 2pm and dinner after 9pm.",

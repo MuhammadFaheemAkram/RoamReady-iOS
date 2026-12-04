@@ -7,26 +7,27 @@
 
 import Foundation
 
-/// Coordinates the city store (local source of truth) with the travel service
-/// (remote) and settings (cache policy). Reads originate from SwiftData; refresh
-/// writes remote data into SwiftData, which then re-emits to observers.
+/// Coordinates the city store (local source of truth) with the API and
+/// settings (cache policy). Reads originate from SwiftData. Phase 7A: a
+/// refresh checks the pack manifest and installs only the packs that changed
+/// (PackSync), the same path as "Sync all".
 @MainActor
 final class CityRepositoryImpl: CityRepository {
     private let store: CityStore
-    private let service: TravelService
+    private let packSync: PackSync
     private let observer: PersistenceObserver
     private let settings: SettingsStore
     private let clock: DateProvider
 
     init(
         store: CityStore,
-        service: TravelService,
+        packSync: PackSync,
         observer: PersistenceObserver,
         settings: SettingsStore,
         clock: DateProvider
     ) {
         self.store = store
-        self.service = service
+        self.packSync = packSync
         self.observer = observer
         self.settings = settings
         self.clock = clock
@@ -51,12 +52,10 @@ final class CityRepositoryImpl: CityRepository {
     }
 
     func refreshCities() async throws {
-        let dtos = try await service.cities()
-        try store.upsert(dtos, now: clock.now)
+        try await packSync.sync()
     }
 
     func refreshCity(id: String) async throws {
-        let dto = try await service.cityDetails(id: id)
-        try store.upsert([dto], now: clock.now)
+        try await packSync.sync(onlyCityId: id)
     }
 }

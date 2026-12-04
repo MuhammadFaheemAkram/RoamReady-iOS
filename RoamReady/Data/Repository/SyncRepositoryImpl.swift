@@ -17,23 +17,18 @@ final class SyncRepositoryImpl: SyncRepository {
     private let placeStore: PlaceStore
     private let itineraryStore: ItineraryStore
     private let metadataStore: SyncMetadataStore
-    private let cityRepository: CityRepository
-    private let placeRepository: PlaceRepository
+    private let engine: SyncEngine
     private let networkMonitor: NetworkMonitor
     private let settings: SettingsStore
     private let observer: PersistenceObserver
     private let clock: DateProvider
-
-    /// Transient in-progress flag surfaced through `SyncState.isSyncing`.
-    private var isSyncing = false
 
     init(
         cityStore: CityStore,
         placeStore: PlaceStore,
         itineraryStore: ItineraryStore,
         metadataStore: SyncMetadataStore,
-        cityRepository: CityRepository,
-        placeRepository: PlaceRepository,
+        engine: SyncEngine,
         networkMonitor: NetworkMonitor,
         settings: SettingsStore,
         observer: PersistenceObserver,
@@ -43,8 +38,7 @@ final class SyncRepositoryImpl: SyncRepository {
         self.placeStore = placeStore
         self.itineraryStore = itineraryStore
         self.metadataStore = metadataStore
-        self.cityRepository = cityRepository
-        self.placeRepository = placeRepository
+        self.engine = engine
         self.networkMonitor = networkMonitor
         self.settings = settings
         self.observer = observer
@@ -62,45 +56,29 @@ final class SyncRepositoryImpl: SyncRepository {
         }
     }
 
+    /// Phase 7A: "Sync all now" runs THE sync (push my changes, pull everyone
+    /// else's, then the city packs), the same one the app runs by itself.
     func syncAll() async throws {
-        setSyncing(true)
-        defer { setSyncing(false) }
-        do {
-            try await cityRepository.refreshCities()
-            let cityIds = (try? cityStore.fetchAll())?.map(\.id) ?? []
-            for cityId in cityIds {
-                try await placeRepository.refreshPlaces(cityId: cityId)
-            }
-            try metadataStore.recordSuccess(at: clock.now)
-        } catch {
-            try? metadataStore.recordFailure(at: clock.now)
-            throw error
+        switch await engine.sync() {
+        case .synced: return
+        case .offline: throw AppError.offline
+        case .notLoggedIn: throw AppError.sessionExpired
+        case .failed(let message): throw AppError.server(message: message, code: "SYNC_FAILED", statusCode: 0)
         }
     }
 
+    /// Forget the downloaded catalog (cities, unsaved places, which packs we
+    /// hold, the manifest's ETag): the next sync downloads every pack again.
+    /// Saved places and trips are MY data and stay.
     func clearCache() throws {
         // Protect saved places from the cascade delete, drop everything else.
         try placeStore.detachSavedFromCities()
         try placeStore.deleteUnsaved()
         try cityStore.deleteAll()
-    }
-
-    func resetDemoData() async throws {
-        // Full wipe — including saved places and itineraries — then re-seed.
-        try itineraryStore.deleteAll()
-        try placeStore.deleteAll()
-        try cityStore.deleteAll()
-        try metadataStore.reset()
-        try await syncAll()
+        try metadataStore.forgetCatalog()
     }
 
     // MARK: - State
-
-    private func setSyncing(_ value: Bool) {
-        isSyncing = value
-        // Reuse the change bus so observers re-emit with the new progress flag.
-        observer.notifyChange()
-    }
 
     private func currentState() -> SyncState {
         let now = clock.now
@@ -112,13 +90,15 @@ final class SyncRepositoryImpl: SyncRepository {
 
         return SyncState(
             isOnline: networkMonitor.isCurrentlyOnline,
-            isSyncing: isSyncing,
+            isSyncing: engine.isSyncing,
             lastSuccessfulSync: metadata?.lastSuccessfulSync,
             lastFailedSync: metadata?.lastFailedSync,
             cacheStatus: cacheStatus,
             cachedCitiesCount: cities.count,
             cachedPlacesCount: (try? placeStore.count()) ?? 0,
-            savedPlacesCount: (try? placeStore.savedCount()) ?? 0
+            savedPlacesCount: (try? placeStore.savedCount()) ?? 0,
+            pendingChangesCount: (try? metadataStore.pendingCount()) ?? 0,
+            lastError: metadata?.lastError
         )
     }
 }

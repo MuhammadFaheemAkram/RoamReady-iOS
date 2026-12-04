@@ -8,8 +8,9 @@
 import Foundation
 import SwiftData
 
-/// Low-level SwiftData access for itineraries and their stops. Full CRUD is
-/// exercised by the Itinerary feature in Phase 5; the foundation lives here.
+/// Low-level SwiftData access for itineraries and their stops. Phase 7A: the
+/// app's edits go through ItineraryRepositoryImpl + LocalWriter (one save with
+/// the outbox operation); these helpers remain for reads and tests.
 @MainActor
 final class ItineraryStore {
     private let context: ModelContext
@@ -43,6 +44,9 @@ final class ItineraryStore {
         guard let itinerary = try fetch(id: itineraryId) else { throw AppError.notFound }
         let nextOrder = (itinerary.places.map(\.order).max() ?? -1) + 1
         let stop = ItineraryPlaceEntity(id: stopId, placeId: placeId, name: name, isVisited: false, order: nextOrder)
+        // Phase 7A: stops are shown by sort key: the key after the last one.
+        let lastKey = ItineraryMapper.sortedStops(itinerary.places).last?.sortKey
+        stop.sortKey = FractionalIndex.keyBetween(lastKey.flatMap { $0.isEmpty ? nil : $0 }, nil)
         stop.itinerary = itinerary
         itinerary.places.append(stop)
         try commit()
@@ -63,8 +67,12 @@ final class ItineraryStore {
     func reorder(itineraryId: String, orderedStopIds: [String]) throws {
         guard let itinerary = try fetch(id: itineraryId) else { throw AppError.notFound }
         let lookup = Dictionary(uniqueKeysWithValues: orderedStopIds.enumerated().map { ($1, $0) })
+        let keys = FractionalIndex.keysFor(orderedStopIds.count) // Phase 7A: fresh keys in the new order
         for stop in itinerary.places {
-            if let newOrder = lookup[stop.id] { stop.order = newOrder }
+            if let newOrder = lookup[stop.id] {
+                stop.order = newOrder
+                stop.sortKey = keys[newOrder]
+            }
         }
         try commit()
     }

@@ -1,0 +1,22 @@
+{
+  "changes": [
+    {
+      "entity": "TRIP",
+      "id": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+      "deleted": false,
+      "record": {
+        "id": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+        "cityId": "lisbon",
+        "title": "Lisbon long weekend",
+        "ownerId": "bf55eac4-31c7-4913-b189-931f774c7029",
+        "role": "OWNER",
+        "startDate": null,
+        "endDate": null,
+        "createdAt": "2026-12-04T17:14:46.252Z",
+        "updatedAt": "2026-12-04T17:14:46.360Z"
+      }
+    }
+  ],
+  "cursor": "683800.0",
+  "hasMore": false
+}

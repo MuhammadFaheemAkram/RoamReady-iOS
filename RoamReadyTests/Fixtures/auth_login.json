@@ -1,0 +1,7 @@
+{
+  "access_token": "test-access-token",
+  "token_type": "bearer",
+  "expires_in": 3600,
+  "refresh_token": "test-refresh-token",
+  "refresh_expires_in": 2592000
+}

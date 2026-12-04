@@ -1,0 +1,12 @@
+{
+  "detail": "Some fields are invalid.",
+  "code": "VALIDATION_ERROR",
+  "errors": [
+    {
+      "field": "operations.0.SET_STOP_VISITED.visited",
+      "location": "body",
+      "message": "Input should be a valid boolean"
+    }
+  ],
+  "requestId": "da4cd27d911349fc8fc613b8b6a7168d"
+}

@@ -1,0 +1,5 @@
+{
+  "detail": "This cursor is ahead of the server (restored from a backup?). Drop the local sync state and pull from the start.",
+  "code": "SYNC_RESET_REQUIRED",
+  "requestId": "d1be81ac6e8b4c75a2a57f5c633ba052"
+}

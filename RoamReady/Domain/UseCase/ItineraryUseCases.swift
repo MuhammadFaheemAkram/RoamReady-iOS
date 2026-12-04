@@ -23,6 +23,12 @@ struct CreateItineraryUseCase {
 }
 
 /// Delete an itinerary.
+/// Phase 7A: rename a trip (RENAME_TRIP). A blank title is ignored.
+struct RenameItineraryUseCase {
+    let repository: ItineraryRepository
+    func callAsFunction(id: String, title: String) throws { try repository.renameItinerary(id: id, title: title) }
+}
+
 struct DeleteItineraryUseCase {
     let repository: ItineraryRepository
     func callAsFunction(id: String) throws { try repository.deleteItinerary(id: id) }

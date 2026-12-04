@@ -60,6 +60,8 @@ protocol ItineraryRepository {
     func removeStop(stopId: String) throws
     /// Mark a stop visited/unvisited.
     func setVisited(stopId: String, isVisited: Bool) throws
+    /// Phase 7A: rename (RENAME_TRIP).
+    func renameItinerary(id: String, title: String) throws
     /// Persist a new stop order.
     func reorder(itineraryId: String, orderedStopIds: [String]) throws
     /// Delete an itinerary.
@@ -70,13 +72,10 @@ protocol ItineraryRepository {
 protocol SyncRepository {
     /// Observe the combined sync/cache/connectivity state.
     func observeSyncState() -> AsyncStream<SyncState>
-    /// Refresh all cities and their places from the remote service into the store.
+    /// Phase 7A: THE sync: push my changes, pull everyone else's, then the city packs.
     func syncAll() async throws
     /// Clear cached cities and unsaved places, preserving saved places.
     func clearCache() throws
-    /// Wipe everything (including saved places and itineraries) and re-seed from
-    /// the remote service. Used by Settings' "reset demo data".
-    func resetDemoData() async throws
 }
 
 @MainActor

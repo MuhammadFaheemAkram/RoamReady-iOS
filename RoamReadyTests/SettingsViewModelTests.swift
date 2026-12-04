@@ -37,8 +37,10 @@ struct SettingsViewModelTests {
         #expect(model.state.settings.cacheExpirationHours == 48)
     }
 
-    @Test("reset demo data wipes then re-seeds, including saved and itineraries")
-    func resetDemoData() async {
+    /// Phase 7A (replaces "reset demo data"): signing out forgets the
+    /// ACCOUNT's data (saved flags, trips, the outbox) and keeps the catalog.
+    @Test("sign out forgets my trips and saved places, keeps the downloaded cities")
+    func signOutForgetsMyData() async {
         let env = AppEnvironment.preview()
         await env.bootstrap()
         try? env.placeRepository.setSaved(placeId: "paris-eiffel", isSaved: true)
@@ -46,19 +48,17 @@ struct SettingsViewModelTests {
 
         let model = SettingsViewModel()
         model.configure(env)
-        let task = Task { await model.observe(environment: env) }
-        defer { task.cancel() }
+        await model.signOut()
 
-        await model.resetDemoData()
-
-        // Saved flag and itineraries are gone; cities are re-seeded.
+        #expect(env.session.isLoggedIn == false)
         let saved = await firstValue(of: env.savedPlaceRepository.observeSavedPlaces())
         #expect(saved?.isEmpty == true)
         let itineraries = await firstValue(of: env.itineraryRepository.observeItineraries())
         #expect(itineraries?.isEmpty == true)
         let cities = await firstValue(of: env.cityRepository.observeCities())
         #expect(cities?.count == 5)
-        #expect(model.state.errorMessage == nil)
+        let sync = await firstValue(of: env.syncRepository.observeSyncState())
+        #expect(sync?.pendingChangesCount == 0)
     }
 
     @Test("expiration labels format hours, days")

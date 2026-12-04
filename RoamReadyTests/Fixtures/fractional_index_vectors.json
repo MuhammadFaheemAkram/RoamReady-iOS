@@ -1,0 +1,1571 @@
+{
+ "keysFor10": [
+  "V",
+  "W",
+  "X",
+  "Y",
+  "Z",
+  "a",
+  "b",
+  "c",
+  "d",
+  "e"
+ ],
+ "cases": [
+  {
+   "before": null,
+   "after": null,
+   "key": "V"
+  },
+  {
+   "before": "V",
+   "after": null,
+   "key": "W"
+  },
+  {
+   "before": null,
+   "after": "V",
+   "key": "F"
+  },
+  {
+   "before": "V",
+   "after": "W",
+   "key": "VV"
+  },
+  {
+   "before": "zz",
+   "after": null,
+   "key": "zz1"
+  },
+  {
+   "before": "Vk",
+   "after": null,
+   "key": "W"
+  },
+  {
+   "before": null,
+   "after": "1",
+   "key": "0V"
+  },
+  {
+   "before": "V",
+   "after": "VV",
+   "key": "VF"
+  },
+  {
+   "before": "A",
+   "after": "a",
+   "key": "N"
+  },
+  {
+   "before": "z",
+   "after": null,
+   "key": "z1"
+  },
+  {
+   "before": "0001",
+   "after": "0002",
+   "key": "0001V"
+  },
+  {
+   "before": null,
+   "after": null,
+   "key": "V"
+  },
+  {
+   "before": null,
+   "after": "V",
+   "key": "F"
+  },
+  {
+   "before": null,
+   "after": "F",
+   "key": "7"
+  },
+  {
+   "before": "7",
+   "after": "F",
+   "key": "B"
+  },
+  {
+   "before": "7",
+   "after": "B",
+   "key": "9"
+  },
+  {
+   "before": "9",
+   "after": "B",
+   "key": "A"
+  },
+  {
+   "before": "V",
+   "after": null,
+   "key": "W"
+  },
+  {
+   "before": null,
+   "after": "7",
+   "key": "3"
+  },
+  {
+   "before": "9",
+   "after": "A",
+   "key": "9V"
+  },
+  {
+   "before": "V",
+   "after": "W",
+   "key": "VV"
+  },
+  {
+   "before": "V",
+   "after": "VV",
+   "key": "VF"
+  },
+  {
+   "before": "9",
+   "after": "9V",
+   "key": "9F"
+  },
+  {
+   "before": "9",
+   "after": "9F",
+   "key": "97"
+  },
+  {
+   "before": "F",
+   "after": "V",
+   "key": "N"
+  },
+  {
+   "before": "VV",
+   "after": "W",
+   "key": "Vk"
+  },
+  {
+   "before": "97",
+   "after": "9F",
+   "key": "9B"
+  },
+  {
+   "before": "VV",
+   "after": "Vk",
+   "key": "Vc"
+  },
+  {
+   "before": null,
+   "after": "3",
+   "key": "1"
+  },
+  {
+   "before": "97",
+   "after": "9B",
+   "key": "99"
+  },
+  {
+   "before": "VF",
+   "after": "VV",
+   "key": "VN"
+  },
+  {
+   "before": "V",
+   "after": "VF",
+   "key": "V7"
+  },
+  {
+   "before": "Vk",
+   "after": "W",
+   "key": "Vs"
+  },
+  {
+   "before": null,
+   "after": "1",
+   "key": "0V"
+  },
+  {
+   "before": "W",
+   "after": null,
+   "key": "X"
+  },
+  {
+   "before": "Vk",
+   "after": "Vs",
+   "key": "Vo"
+  },
+  {
+   "before": "B",
+   "after": "F",
+   "key": "D"
+  },
+  {
+   "before": "7",
+   "after": "9",
+   "key": "8"
+  },
+  {
+   "before": "X",
+   "after": null,
+   "key": "Y"
+  },
+  {
+   "before": "N",
+   "after": "V",
+   "key": "R"
+  },
+  {
+   "before": "Y",
+   "after": null,
+   "key": "Z"
+  },
+  {
+   "before": "Vk",
+   "after": "Vo",
+   "key": "Vm"
+  },
+  {
+   "before": "Vs",
+   "after": "W",
+   "key": "Vw"
+  },
+  {
+   "before": "N",
+   "after": "R",
+   "key": "P"
+  },
+  {
+   "before": "VF",
+   "after": "VN",
+   "key": "VJ"
+  },
+  {
+   "before": "N",
+   "after": "P",
+   "key": "O"
+  },
+  {
+   "before": "A",
+   "after": "B",
+   "key": "AV"
+  },
+  {
+   "before": "R",
+   "after": "V",
+   "key": "T"
+  },
+  {
+   "before": "R",
+   "after": "T",
+   "key": "S"
+  },
+  {
+   "before": "V",
+   "after": "V7",
+   "key": "V3"
+  },
+  {
+   "before": "VV",
+   "after": "Vc",
+   "key": "VY"
+  },
+  {
+   "before": "D",
+   "after": "F",
+   "key": "E"
+  },
+  {
+   "before": "W",
+   "after": "X",
+   "key": "WV"
+  },
+  {
+   "before": "9V",
+   "after": "A",
+   "key": "9k"
+  },
+  {
+   "before": "A",
+   "after": "AV",
+   "key": "AF"
+  },
+  {
+   "before": "P",
+   "after": "R",
+   "key": "Q"
+  },
+  {
+   "before": "W",
+   "after": "WV",
+   "key": "WF"
+  },
+  {
+   "before": "V7",
+   "after": "VF",
+   "key": "VB"
+  },
+  {
+   "before": "99",
+   "after": "9B",
+   "key": "9A"
+  },
+  {
+   "before": "3",
+   "after": "7",
+   "key": "5"
+  },
+  {
+   "before": "V7",
+   "after": "VB",
+   "key": "V9"
+  },
+  {
+   "before": "W",
+   "after": "WF",
+   "key": "W7"
+  },
+  {
+   "before": "VJ",
+   "after": "VN",
+   "key": "VL"
+  },
+  {
+   "before": "D",
+   "after": "E",
+   "key": "DV"
+  },
+  {
+   "before": "AV",
+   "after": "B",
+   "key": "Ak"
+  },
+  {
+   "before": "9k",
+   "after": "A",
+   "key": "9s"
+  },
+  {
+   "before": "T",
+   "after": "V",
+   "key": "U"
+  },
+  {
+   "before": "D",
+   "after": "DV",
+   "key": "DF"
+  },
+  {
+   "before": "F",
+   "after": "N",
+   "key": "J"
+  },
+  {
+   "before": "9B",
+   "after": "9F",
+   "key": "9D"
+  },
+  {
+   "before": "3",
+   "after": "5",
+   "key": "4"
+  },
+  {
+   "before": "Vk",
+   "after": "Vm",
+   "key": "Vl"
+  },
+  {
+   "before": "9B",
+   "after": "9D",
+   "key": "9C"
+  },
+  {
+   "before": "D",
+   "after": "DF",
+   "key": "D7"
+  },
+  {
+   "before": "97",
+   "after": "99",
+   "key": "98"
+  },
+  {
+   "before": "A",
+   "after": "AF",
+   "key": "A7"
+  },
+  {
+   "before": "9A",
+   "after": "9B",
+   "key": "9AV"
+  },
+  {
+   "before": "5",
+   "after": "7",
+   "key": "6"
+  },
+  {
+   "before": "Ak",
+   "after": "B",
+   "key": "As"
+  },
+  {
+   "before": "9",
+   "after": "97",
+   "key": "93"
+  },
+  {
+   "before": "1",
+   "after": "3",
+   "key": "2"
+  },
+  {
+   "before": "93",
+   "after": "97",
+   "key": "95"
+  },
+  {
+   "before": "AF",
+   "after": "AV",
+   "key": "AN"
+  },
+  {
+   "before": "O",
+   "after": "P",
+   "key": "OV"
+  },
+  {
+   "before": "VJ",
+   "after": "VL",
+   "key": "VK"
+  },
+  {
+   "before": "99",
+   "after": "9A",
+   "key": "99V"
+  },
+  {
+   "before": "99",
+   "after": "99V",
+   "key": "99F"
+  },
+  {
+   "before": "9D",
+   "after": "9F",
+   "key": "9E"
+  },
+  {
+   "before": "8",
+   "after": "9",
+   "key": "8V"
+  },
+  {
+   "before": "AV",
+   "after": "Ak",
+   "key": "Ac"
+  },
+  {
+   "before": null,
+   "after": "0V",
+   "key": "0F"
+  },
+  {
+   "before": "Y",
+   "after": "Z",
+   "key": "YV"
+  },
+  {
+   "before": "DV",
+   "after": "E",
+   "key": "Dk"
+  },
+  {
+   "before": "VN",
+   "after": "VV",
+   "key": "VR"
+  },
+  {
+   "before": "VV",
+   "after": "VY",
+   "key": "VW"
+  },
+  {
+   "before": null,
+   "after": "0F",
+   "key": "07"
+  },
+  {
+   "before": "Z",
+   "after": null,
+   "key": "a"
+  },
+  {
+   "before": "VK",
+   "after": "VL",
+   "key": "VKV"
+  },
+  {
+   "before": "WF",
+   "after": "WV",
+   "key": "WN"
+  },
+  {
+   "before": "S",
+   "after": "T",
+   "key": "SV"
+  },
+  {
+   "before": "R",
+   "after": "S",
+   "key": "RV"
+  },
+  {
+   "before": "A7",
+   "after": "AF",
+   "key": "AB"
+  },
+  {
+   "before": "N",
+   "after": "O",
+   "key": "NV"
+  },
+  {
+   "before": "J",
+   "after": "N",
+   "key": "L"
+  },
+  {
+   "before": "Vs",
+   "after": "Vw",
+   "key": "Vu"
+  },
+  {
+   "before": "97",
+   "after": "98",
+   "key": "97V"
+  },
+  {
+   "before": "Ac",
+   "after": "Ak",
+   "key": "Ag"
+  },
+  {
+   "before": "Z",
+   "after": "a",
+   "key": "ZV"
+  },
+  {
+   "before": "WN",
+   "after": "WV",
+   "key": "WR"
+  },
+  {
+   "before": "DV",
+   "after": "Dk",
+   "key": "Dc"
+  },
+  {
+   "before": "9",
+   "after": "93",
+   "key": "91"
+  },
+  {
+   "before": "2",
+   "after": "3",
+   "key": "2V"
+  },
+  {
+   "before": "As",
+   "after": "B",
+   "key": "Aw"
+  },
+  {
+   "before": "VL",
+   "after": "VN",
+   "key": "VM"
+  },
+  {
+   "before": "97",
+   "after": "97V",
+   "key": "97F"
+  },
+  {
+   "before": "Vk",
+   "after": "Vl",
+   "key": "VkV"
+  },
+  {
+   "before": "99V",
+   "after": "9A",
+   "key": "99k"
+  },
+  {
+   "before": "07",
+   "after": "0F",
+   "key": "0B"
+  },
+  {
+   "before": "VL",
+   "after": "VM",
+   "key": "VLV"
+  },
+  {
+   "before": "8",
+   "after": "8V",
+   "key": "8F"
+  },
+  {
+   "before": "ZV",
+   "after": "a",
+   "key": "Zk"
+  },
+  {
+   "before": "B",
+   "after": "D",
+   "key": "C"
+  },
+  {
+   "before": "VF",
+   "after": "VJ",
+   "key": "VH"
+  },
+  {
+   "before": "J",
+   "after": "L",
+   "key": "K"
+  },
+  {
+   "before": "V9",
+   "after": "VB",
+   "key": "VA"
+  },
+  {
+   "before": "R",
+   "after": "RV",
+   "key": "RF"
+  },
+  {
+   "before": "0F",
+   "after": "0V",
+   "key": "0N"
+  },
+  {
+   "before": "Y",
+   "after": "YV",
+   "key": "YF"
+  },
+  {
+   "before": "X",
+   "after": "Y",
+   "key": "XV"
+  },
+  {
+   "before": "07",
+   "after": "0B",
+   "key": "09"
+  },
+  {
+   "before": "95",
+   "after": "97",
+   "key": "96"
+  },
+  {
+   "before": "A",
+   "after": "A7",
+   "key": "A3"
+  },
+  {
+   "before": "0N",
+   "after": "0V",
+   "key": "0R"
+  },
+  {
+   "before": "YF",
+   "after": "YV",
+   "key": "YN"
+  },
+  {
+   "before": "D",
+   "after": "D7",
+   "key": "D3"
+  },
+  {
+   "before": "4",
+   "after": "5",
+   "key": "4V"
+  },
+  {
+   "before": "N",
+   "after": "NV",
+   "key": "NF"
+  },
+  {
+   "before": "VkV",
+   "after": "Vl",
+   "key": "Vkk"
+  },
+  {
+   "before": "V7",
+   "after": "V9",
+   "key": "V8"
+  },
+  {
+   "before": "Zk",
+   "after": "a",
+   "key": "Zs"
+  },
+  {
+   "before": "VB",
+   "after": "VF",
+   "key": "VD"
+  },
+  {
+   "before": "NV",
+   "after": "O",
+   "key": "Nk"
+  },
+  {
+   "before": "V8",
+   "after": "V9",
+   "key": "V8V"
+  },
+  {
+   "before": "Ag",
+   "after": "Ak",
+   "key": "Ai"
+  },
+  {
+   "before": "S",
+   "after": "SV",
+   "key": "SF"
+  },
+  {
+   "before": "9F",
+   "after": "9V",
+   "key": "9N"
+  },
+  {
+   "before": "2",
+   "after": "2V",
+   "key": "2F"
+  },
+  {
+   "before": "VD",
+   "after": "VF",
+   "key": "VE"
+  },
+  {
+   "before": "0N",
+   "after": "0R",
+   "key": "0P"
+  },
+  {
+   "before": "9AV",
+   "after": "9B",
+   "key": "9Ak"
+  },
+  {
+   "before": "Dk",
+   "after": "E",
+   "key": "Ds"
+  },
+  {
+   "before": "Zk",
+   "after": "Zs",
+   "key": "Zo"
+  },
+  {
+   "before": "VV",
+   "after": "VW",
+   "key": "VVV"
+  },
+  {
+   "before": "AN",
+   "after": "AV",
+   "key": "AR"
+  },
+  {
+   "before": "VF",
+   "after": "VH",
+   "key": "VG"
+  },
+  {
+   "before": "WF",
+   "after": "WN",
+   "key": "WJ"
+  },
+  {
+   "before": "VG",
+   "after": "VH",
+   "key": "VGV"
+  },
+  {
+   "before": "VVV",
+   "after": "VW",
+   "key": "VVk"
+  },
+  {
+   "before": "5",
+   "after": "6",
+   "key": "5V"
+  },
+  {
+   "before": "WN",
+   "after": "WR",
+   "key": "WP"
+  },
+  {
+   "before": "VJ",
+   "after": "VK",
+   "key": "VJV"
+  },
+  {
+   "before": "Q",
+   "after": "R",
+   "key": "QV"
+  },
+  {
+   "before": "6",
+   "after": "7",
+   "key": "6V"
+  },
+  {
+   "before": "Dk",
+   "after": "Ds",
+   "key": "Do"
+  },
+  {
+   "before": "SV",
+   "after": "T",
+   "key": "Sk"
+  },
+  {
+   "before": "YN",
+   "after": "YV",
+   "key": "YR"
+  },
+  {
+   "before": "VY",
+   "after": "Vc",
+   "key": "Va"
+  },
+  {
+   "before": "V9",
+   "after": "VA",
+   "key": "V9V"
+  },
+  {
+   "before": "DF",
+   "after": "DV",
+   "key": "DN"
+  },
+  {
+   "before": "W",
+   "after": "W7",
+   "key": "W3"
+  },
+  {
+   "before": "YF",
+   "after": "YN",
+   "key": "YJ"
+  },
+  {
+   "before": "ZV",
+   "after": "Zk",
+   "key": "Zc"
+  },
+  {
+   "before": "Zo",
+   "after": "Zs",
+   "key": "Zq"
+  },
+  {
+   "before": "97",
+   "after": "97F",
+   "key": "977"
+  },
+  {
+   "before": "97",
+   "after": "977",
+   "key": "973"
+  },
+  {
+   "before": "97F",
+   "after": "97V",
+   "key": "97N"
+  },
+  {
+   "before": "9E",
+   "after": "9F",
+   "key": "9EV"
+  },
+  {
+   "before": "Vc",
+   "after": "Vk",
+   "key": "Vg"
+  },
+  {
+   "before": "98",
+   "after": "99",
+   "key": "98V"
+  },
+  {
+   "before": "Zs",
+   "after": "a",
+   "key": "Zw"
+  },
+  {
+   "before": "Sk",
+   "after": "T",
+   "key": "Ss"
+  },
+  {
+   "before": "8V",
+   "after": "9",
+   "key": "8k"
+  },
+  {
+   "before": "8V",
+   "after": "8k",
+   "key": "8c"
+  },
+  {
+   "before": "VL",
+   "after": "VLV",
+   "key": "VLF"
+  },
+  {
+   "before": "V9",
+   "after": "V9V",
+   "key": "V9F"
+  },
+  {
+   "before": "91",
+   "after": "93",
+   "key": "92"
+  },
+  {
+   "before": "09",
+   "after": "0B",
+   "key": "0A"
+  },
+  {
+   "before": "A",
+   "after": "A3",
+   "key": "A1"
+  },
+  {
+   "before": "V8",
+   "after": "V8V",
+   "key": "V8F"
+  },
+  {
+   "before": "V8F",
+   "after": "V8V",
+   "key": "V8N"
+  },
+  {
+   "before": "NV",
+   "after": "Nk",
+   "key": "Nc"
+  },
+  {
+   "before": "T",
+   "after": "U",
+   "key": "TV"
+  },
+  {
+   "before": "YF",
+   "after": "YJ",
+   "key": "YH"
+  },
+  {
+   "before": "VR",
+   "after": "VV",
+   "key": "VT"
+  },
+  {
+   "before": "8F",
+   "after": "8V",
+   "key": "8N"
+  },
+  {
+   "before": "YN",
+   "after": "YR",
+   "key": "YP"
+  },
+  {
+   "before": "WJ",
+   "after": "WN",
+   "key": "WL"
+  },
+  {
+   "before": "Dc",
+   "after": "Dk",
+   "key": "Dg"
+  },
+  {
+   "before": "Ai",
+   "after": "Ak",
+   "key": "Aj"
+  },
+  {
+   "before": "As",
+   "after": "Aw",
+   "key": "Au"
+  },
+  {
+   "before": "Zw",
+   "after": "a",
+   "key": "Zy"
+  },
+  {
+   "before": "WR",
+   "after": "WV",
+   "key": "WT"
+  },
+  {
+   "before": "Do",
+   "after": "Ds",
+   "key": "Dq"
+  },
+  {
+   "before": "Dk",
+   "after": "Do",
+   "key": "Dm"
+  },
+  {
+   "before": "Dk",
+   "after": "Dm",
+   "key": "Dl"
+  },
+  {
+   "before": "97",
+   "after": "973",
+   "key": "971"
+  },
+  {
+   "before": "0R",
+   "after": "0V",
+   "key": "0T"
+  },
+  {
+   "before": "VK",
+   "after": "VKV",
+   "key": "VKF"
+  },
+  {
+   "before": "YF",
+   "after": "YH",
+   "key": "YG"
+  },
+  {
+   "before": "9E",
+   "after": "9EV",
+   "key": "9EF"
+  },
+  {
+   "before": "2V",
+   "after": "3",
+   "key": "2k"
+  },
+  {
+   "before": "DV",
+   "after": "Dc",
+   "key": "DY"
+  },
+  {
+   "before": "YG",
+   "after": "YH",
+   "key": "YGV"
+  },
+  {
+   "before": "09",
+   "after": "0A",
+   "key": "09V"
+  },
+  {
+   "before": "WN",
+   "after": "WP",
+   "key": "WO"
+  },
+  {
+   "before": "99",
+   "after": "99F",
+   "key": "997"
+  },
+  {
+   "before": "Ai",
+   "after": "Aj",
+   "key": "AiV"
+  },
+  {
+   "before": "K",
+   "after": "L",
+   "key": "KV"
+  },
+  {
+   "before": "96",
+   "after": "97",
+   "key": "96V"
+  },
+  {
+   "before": "Vs",
+   "after": "Vu",
+   "key": "Vt"
+  },
+  {
+   "before": "V3",
+   "after": "V7",
+   "key": "V5"
+  },
+  {
+   "before": "7",
+   "after": "8",
+   "key": "7V"
+  },
+  {
+   "before": "W3",
+   "after": "W7",
+   "key": "W5"
+  },
+  {
+   "before": "AR",
+   "after": "AV",
+   "key": "AT"
+  },
+  {
+   "before": "VGV",
+   "after": "VH",
+   "key": "VGk"
+  },
+  {
+   "before": "VF",
+   "after": "VG",
+   "key": "VFV"
+  },
+  {
+   "before": "Zk",
+   "after": "Zo",
+   "key": "Zm"
+  },
+  {
+   "before": "K",
+   "after": "KV",
+   "key": "KF"
+  },
+  {
+   "before": "VR",
+   "after": "VT",
+   "key": "VS"
+  },
+  {
+   "before": "A7",
+   "after": "AB",
+   "key": "A9"
+  },
+  {
+   "before": "97",
+   "after": "971",
+   "key": "970V"
+  },
+  {
+   "before": "7V",
+   "after": "8",
+   "key": "7k"
+  },
+  {
+   "before": "98",
+   "after": "98V",
+   "key": "98F"
+  },
+  {
+   "before": "F",
+   "after": "J",
+   "key": "H"
+  },
+  {
+   "before": "Zk",
+   "after": "Zm",
+   "key": "Zl"
+  },
+  {
+   "before": "07",
+   "after": "09",
+   "key": "08"
+  },
+  {
+   "before": "Au",
+   "after": "Aw",
+   "key": "Av"
+  },
+  {
+   "before": "DN",
+   "after": "DV",
+   "key": "DR"
+  },
+  {
+   "before": "VG",
+   "after": "VGV",
+   "key": "VGF"
+  },
+  {
+   "before": "V9V",
+   "after": "VA",
+   "key": "V9k"
+  },
+  {
+   "before": "2",
+   "after": "2F",
+   "key": "27"
+  },
+  {
+   "before": "VB",
+   "after": "VD",
+   "key": "VC"
+  },
+  {
+   "before": "2k",
+   "after": "3",
+   "key": "2s"
+  },
+  {
+   "before": "P",
+   "after": "Q",
+   "key": "PV"
+  },
+  {
+   "before": "OV",
+   "after": "P",
+   "key": "Ok"
+  },
+  {
+   "before": "Aw",
+   "after": "B",
+   "key": "Ay"
+  },
+  {
+   "before": "V7",
+   "after": "V8",
+   "key": "V7V"
+  },
+  {
+   "before": "9A",
+   "after": "9AV",
+   "key": "9AF"
+  },
+  {
+   "before": "2V",
+   "after": "2k",
+   "key": "2c"
+  },
+  {
+   "before": "9AF",
+   "after": "9AV",
+   "key": "9AN"
+  },
+  {
+   "before": "C",
+   "after": "D",
+   "key": "CV"
+  },
+  {
+   "before": "V8F",
+   "after": "V8N",
+   "key": "V8J"
+  },
+  {
+   "before": "A9",
+   "after": "AB",
+   "key": "AA"
+  },
+  {
+   "before": "WJ",
+   "after": "WL",
+   "key": "WK"
+  },
+  {
+   "before": "VKF",
+   "after": "VKV",
+   "key": "VKN"
+  },
+  {
+   "before": "6V",
+   "after": "7",
+   "key": "6k"
+  },
+  {
+   "before": "8k",
+   "after": "9",
+   "key": "8s"
+  },
+  {
+   "before": "970V",
+   "after": "971",
+   "key": "970k"
+  },
+  {
+   "before": "Nk",
+   "after": "O",
+   "key": "Ns"
+  },
+  {
+   "before": "Ns",
+   "after": "O",
+   "key": "Nw"
+  },
+  {
+   "before": "Dk",
+   "after": "Dl",
+   "key": "DkV"
+  },
+  {
+   "before": "V9k",
+   "after": "VA",
+   "key": "V9s"
+  },
+  {
+   "before": "Dg",
+   "after": "Dk",
+   "key": "Di"
+  },
+  {
+   "before": "Dk",
+   "after": "DkV",
+   "key": "DkF"
+  },
+  {
+   "before": "6V",
+   "after": "6k",
+   "key": "6c"
+  },
+  {
+   "before": "Di",
+   "after": "Dk",
+   "key": "Dj"
+  },
+  {
+   "before": "VGF",
+   "after": "VGV",
+   "key": "VGN"
+  },
+  {
+   "before": "96V",
+   "after": "97",
+   "key": "96k"
+  },
+  {
+   "before": "9AV",
+   "after": "9Ak",
+   "key": "9Ac"
+  },
+  {
+   "before": "L",
+   "after": "N",
+   "key": "M"
+  },
+  {
+   "before": "99F",
+   "after": "99V",
+   "key": "99N"
+  },
+  {
+   "before": "Aj",
+   "after": "Ak",
+   "key": "AjV"
+  },
+  {
+   "before": "93",
+   "after": "95",
+   "key": "94"
+  },
+  {
+   "before": "VGF",
+   "after": "VGN",
+   "key": "VGJ"
+  },
+  {
+   "before": "92",
+   "after": "93",
+   "key": "92V"
+  },
+  {
+   "before": null,
+   "after": "07",
+   "key": "03"
+  },
+  {
+   "before": "VD",
+   "after": "VE",
+   "key": "VDV"
+  },
+  {
+   "before": "997",
+   "after": "99F",
+   "key": "99B"
+  },
+  {
+   "before": null,
+   "after": "03",
+   "key": "01"
+  },
+  {
+   "before": "9N",
+   "after": "9V",
+   "key": "9R"
+  },
+  {
+   "before": "8V",
+   "after": "8c",
+   "key": "8Y"
+  },
+  {
+   "before": "8Y",
+   "after": "8c",
+   "key": "8a"
+  },
+  {
+   "before": "Zo",
+   "after": "Zq",
+   "key": "Zp"
+  },
+  {
+   "before": "V8J",
+   "after": "V8N",
+   "key": "V8L"
+  },
+  {
+   "before": "QV",
+   "after": "R",
+   "key": "Qk"
+  },
+  {
+   "before": "Zq",
+   "after": "Zs",
+   "key": "Zr"
+  },
+  {
+   "before": "Dk",
+   "after": "DkF",
+   "key": "Dk7"
+  },
+  {
+   "before": "VS",
+   "after": "VT",
+   "key": "VSV"
+  },
+  {
+   "before": "9AN",
+   "after": "9AV",
+   "key": "9AR"
+  },
+  {
+   "before": "8k",
+   "after": "8s",
+   "key": "8o"
+  },
+  {
+   "before": "5V",
+   "after": "6",
+   "key": "5k"
+  },
+  {
+   "before": "VVV",
+   "after": "VVk",
+   "key": "VVc"
+  },
+  {
+   "before": "NV",
+   "after": "Nc",
+   "key": "NY"
+  },
+  {
+   "before": "Zo",
+   "after": "Zp",
+   "key": "ZoV"
+  },
+  {
+   "before": "AjV",
+   "after": "Ak",
+   "key": "Ajk"
+  },
+  {
+   "before": "W7",
+   "after": "WF",
+   "key": "WB"
+  },
+  {
+   "before": "Zr",
+   "after": "Zs",
+   "key": "ZrV"
+  },
+  {
+   "before": "VW",
+   "after": "VY",
+   "key": "VX"
+  },
+  {
+   "before": "Vo",
+   "after": "Vs",
+   "key": "Vq"
+  },
+  {
+   "before": "SF",
+   "after": "SV",
+   "key": "SN"
+  },
+  {
+   "before": "09",
+   "after": "09V",
+   "key": "09F"
+  },
+  {
+   "before": "2k",
+   "after": "2s",
+   "key": "2o"
+  },
+  {
+   "before": "W7",
+   "after": "WB",
+   "key": "W9"
+  },
+  {
+   "before": "Zc",
+   "after": "Zk",
+   "key": "Zg"
+  },
+  {
+   "before": "VGk",
+   "after": "VH",
+   "key": "VGs"
+  },
+  {
+   "before": "0T",
+   "after": "0V",
+   "key": "0U"
+  },
+  {
+   "before": "Zl",
+   "after": "Zm",
+   "key": "ZlV"
+  },
+  {
+   "before": "TV",
+   "after": "U",
+   "key": "Tk"
+  },
+  {
+   "before": "V8J",
+   "after": "V8L",
+   "key": "V8K"
+  },
+  {
+   "before": "ZoV",
+   "after": "Zp",
+   "key": "Zok"
+  },
+  {
+   "before": "YGV",
+   "after": "YH",
+   "key": "YGk"
+  }
+ ]
+}

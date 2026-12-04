@@ -1,0 +1,39 @@
+{
+  "operations": [
+    {
+      "opId": "c28843f2-aefb-4b62-8610-de49c152a723",
+      "type": "SAVE_PLACE",
+      "placeId": "belem-tower"
+    },
+    {
+      "opId": "071895af-7fbc-41c0-b433-14bb8f659f11",
+      "type": "CREATE_TRIP",
+      "tripId": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+      "cityId": "lisbon",
+      "title": "Lisbon weekend"
+    },
+    {
+      "opId": "f4ce9e21-53dd-4706-ab55-9659f25e82de",
+      "type": "ADD_STOP",
+      "stopId": "fe2d8655-9f14-4b06-8156-ac57e813099c",
+      "tripId": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+      "placeId": "belem-tower",
+      "sortKey": "V"
+    },
+    {
+      "opId": "8e240d7b-6160-4279-b74b-d257786bda62",
+      "type": "SET_STOP_VISITED",
+      "stopId": "fe2d8655-9f14-4b06-8156-ac57e813099c",
+      "visited": true,
+      "visitedAt": "2027-05-12T10:15:00Z"
+    },
+    {
+      "opId": "d4a140b8-82d7-45cd-9f0c-3f3d04ea9337",
+      "type": "ADD_STOP",
+      "stopId": "7e09554c-676c-49d3-bf9e-1840341b5ec5",
+      "tripId": "da65af50-0889-4b5d-b89b-bf36b7a4ec30",
+      "placeId": "belem-tower",
+      "sortKey": "W"
+    }
+  ]
+}

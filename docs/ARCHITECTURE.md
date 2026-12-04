@@ -3,7 +3,7 @@
 RoamReady is a layered, unidirectional SwiftUI app. Data flows down as state; intents flow up as method calls.
 
 ```
-SwiftUI View  →  @Observable ViewModel  →  UseCase  →  Repository  →  { SwiftData store | Fake service | Settings }
+SwiftUI View  →  @Observable ViewModel  →  UseCase  →  Repository  →  { SwiftData store | RoamReady API (via the sync engine) | Settings }
       ▲                                                                          │
       └──────────────────  observed AsyncStream (SwiftData is the source)  ◀─────┘
 ```
@@ -39,6 +39,6 @@ SwiftUI View  →  @Observable ViewModel  →  UseCase  →  Repository  →  { 
 
 ## Composition root
 
-`AppEnvironment` (`@Observable @MainActor`) is the single place concrete types are wired: the `ModelContainer`, stores, fake service (+ connectivity decorator), network monitor, settings store, and the six repositories. It's injected via the SwiftUI environment and has `.live()` / `.preview()` factories.
+`AppEnvironment` (`@Observable @MainActor`) is the single place concrete types are wired: the `ModelContainer`, stores, the API client and session (7A), the `LocalWriter`, `PackSync`, `SyncEngine` and `SyncScheduler`, the network monitor, settings store, and the repositories. It's injected via the SwiftUI environment and has `.live()` / `.preview()` factories.
 
 See `OFFLINE_FIRST.md`, `SYNC_STRATEGY.md`, `CACHE_POLICY.md`, and `DATA_MODEL.md` for the offline-first specifics.

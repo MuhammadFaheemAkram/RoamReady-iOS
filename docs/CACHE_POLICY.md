@@ -49,4 +49,4 @@ Freshness is computed **at read time** in the mappers/repositories, so changing 
 ## Clearing vs. expiring
 
 - **Expiring** is passive: data stays and is labeled stale/expired; it remains fully usable offline.
-- **Clearing** (Sync Center / Settings) is active: cached cities and unsaved places are deleted, but **saved places are preserved** (detached from their city before the cascade delete). Reset Demo Data wipes everything, including saved places and itineraries, then re-seeds.
+- **Clearing** (Sync Center / Settings) is active: cached cities and unsaved places are deleted, but **saved places are preserved** (detached from their city before the cascade delete). Trips are kept too. Clearing also forgets the manifest ETag, so the next sync downloads every city pack again. (Phase 7A removed Reset Demo Data; signing out is what removes my saved places and trips from the device.)

@@ -41,15 +41,24 @@ struct SyncCenterView: View {
         Binding(get: { model.state.isOnline }, set: { model.setOnline($0) })
     }
 
+    private var connectivityIcon: some View {
+        Image(systemName: model.state.isOnline ? "wifi" : "wifi.slash")
+            .foregroundStyle(model.state.isOnline ? Theme.Color.online : Theme.Color.offline)
+    }
+
     private var statusSection: some View {
         Section("Status") {
-            Toggle(isOn: onlineBinding) {
-                Label {
-                    Text(model.state.isOnline ? "Online" : "Offline (simulated)")
-                } icon: {
-                    Image(systemName: model.state.isOnline ? "wifi" : "wifi.slash")
-                        .foregroundStyle(model.state.isOnline ? Theme.Color.online : Theme.Color.offline)
+            if model.state.canSimulateOffline {
+                Toggle(isOn: onlineBinding) {
+                    Label {
+                        Text(model.state.isOnline ? "Online" : "Offline (simulated)")
+                    } icon: { connectivityIcon }
                 }
+            } else {
+                // The real app: the device's actual connectivity (NWPathMonitor).
+                Label {
+                    Text(model.state.isOnline ? "Online" : "Offline")
+                } icon: { connectivityIcon }
             }
             HStack {
                 Label("Cache freshness", systemImage: "clock.arrow.circlepath")
@@ -70,6 +79,13 @@ struct SyncCenterView: View {
             StatRow(label: "Last successful", value: model.state.lastSuccessfulSyncText, systemImage: "checkmark.circle")
             if let failed = model.state.lastFailedSyncText {
                 StatRow(label: "Last failed", value: failed, systemImage: "xmark.circle", tint: Theme.Color.error)
+            }
+            // Phase 7A: the outbox, and what the server refused last time.
+            StatRow(label: "Waiting to send", value: "\(model.state.pendingChangesCount)", systemImage: "tray.and.arrow.up")
+            if let refused = model.state.lastSyncError {
+                Text("Not saved on the server: \(refused)")
+                    .font(Theme.Font.caption)
+                    .foregroundStyle(Theme.Color.error)
             }
         }
     }
@@ -97,7 +113,7 @@ struct SyncCenterView: View {
                 Label("Clear Cache", systemImage: "trash")
             }
         } footer: {
-            Text("Sync fetches the latest cities and places into the local store. Clearing the cache keeps your saved places.")
+            Text("Sync sends your changes, brings in changes from your other devices, and downloads only the city packs that changed. Clearing the cache keeps your saved places and trips.")
         }
     }
 

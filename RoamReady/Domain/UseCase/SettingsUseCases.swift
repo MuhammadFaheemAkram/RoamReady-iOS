@@ -30,9 +30,3 @@ struct UpdateCacheExpirationUseCase {
     let repository: SettingsRepository
     func callAsFunction(hours: Int) { repository.setCacheExpirationHours(hours) }
 }
-
-/// Wipe all local data and re-seed from the remote service.
-struct ResetDemoDataUseCase {
-    let repository: SyncRepository
-    func callAsFunction() async throws { try await repository.resetDemoData() }
-}

@@ -22,9 +22,11 @@ A tour of the iOS/Swift concepts this project demonstrates, with where to find e
 - **Structured concurrency for observation**: `async let` loops tied to a view's `.task` (and why an unstructured `Task` leaked) — `docs/SYNC_STRATEGY.md`, `PHASE_5_SUMMARY.md`.
 - Deterministic time via an injected `DateProvider`.
 
-## Networking (fake, swappable)
-- Protocol service + bundled JSON + simulated delay + error/offline toggles — `FakeTravelService`.
-- Decorator pattern for connectivity — `ConnectivityAwareTravelService`.
+## Networking (Phase 7A: the real API)
+- URLSession + async/await client with a single-flight token refresh — `APIClient`.
+- Keychain tokens behind a protocol — `KeychainTokenStore`.
+- An outbox of idempotent operations, a pull cursor, content-addressed city packs — `SyncEngine`, `PackSync` (see `PHASE_7A_SUMMARY.md`).
+- Up to Phase 6: a protocol service over bundled JSON (`FakeTravelService`), swapped out with no change to the UI contract.
 - `NWPathMonitor`-backed real monitor — `RealNetworkMonitor`.
 
 ## SwiftUI

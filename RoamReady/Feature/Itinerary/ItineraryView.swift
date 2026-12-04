@@ -50,8 +50,11 @@ struct ItineraryView: View {
                         ItineraryRow(itinerary: itinerary)
                     }
                     .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { model.delete(itinerary) } label: {
-                            Label("Delete", systemImage: "trash")
+                        // Phase 7A: only the owner deletes a trip (the server says so too).
+                        if itinerary.isOwner {
+                            Button(role: .destructive) { model.delete(itinerary) } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
                         }
                     }
                 }

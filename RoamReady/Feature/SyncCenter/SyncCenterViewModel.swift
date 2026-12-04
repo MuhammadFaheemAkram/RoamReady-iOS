@@ -25,6 +25,13 @@ struct SyncCenterState: Equatable {
     var cachedCitiesCount = 0
     var cachedPlacesCount = 0
     var savedPlacesCount = 0
+    /// Phase 7A: changes waiting in the outbox, and the last thing the server refused.
+    var pendingChangesCount = 0
+    var lastSyncError: String? = nil
+    /// Only previews and tests have a fake network to switch off. The real app
+    /// shows its true connectivity and no switch (a switch that did nothing
+    /// would be a lie).
+    var canSimulateOffline = false
     var errorMessage: String? = nil
     var log: [SyncLogEntry] = []
 }
@@ -67,6 +74,8 @@ final class SyncCenterViewModel {
             state.cachedCitiesCount = sync.cachedCitiesCount
             state.cachedPlacesCount = sync.cachedPlacesCount
             state.savedPlacesCount = sync.savedPlacesCount
+            state.pendingChangesCount = sync.pendingChangesCount
+            state.lastSyncError = sync.lastError
             state.lastSuccessfulSyncText = RelativeTime.string(for: sync.lastSuccessfulSync, relativeTo: Date())
             state.lastFailedSyncText = sync.lastFailedSync.map { RelativeTime.string(for: $0, relativeTo: Date()) }
         }
@@ -108,7 +117,8 @@ final class SyncCenterViewModel {
     /// Demo control: flip simulated connectivity. Drives the offline experience
     /// across the whole app via the shared network monitor.
     func setOnline(_ online: Bool) {
-        networkControl?.setOnline(online)
+        guard let networkControl else { return }
+        networkControl.setOnline(online)
         appendLog(online ? "Went online (simulated)" : "Went offline (simulated)", isError: false)
     }
 
@@ -121,6 +131,7 @@ final class SyncCenterViewModel {
         syncAll = SyncAllUseCase(repository: environment.syncRepository)
         clearCache = ClearCacheUseCase(repository: environment.syncRepository)
         networkControl = environment.demoNetworkControl
+        state.canSimulateOffline = networkControl != nil
         isConfigured = true
     }
 

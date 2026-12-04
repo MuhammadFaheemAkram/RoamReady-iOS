@@ -10,13 +10,17 @@ import Foundation
 /// UI state for the Settings screen.
 struct SettingsState: Equatable {
     var settings: AppSettings = .default
-    var isResetting = false
     var errorMessage: String? = nil
+    /// Phase 7A: who is signed in, and how many changes haven't reached the server.
+    var accountName = ""
+    var accountEmail = ""
+    var pendingChanges = 0
+    var isSigningOut = false
 }
 
 /// Drives Settings. Observes the persisted settings and applies changes through
-/// the settings store (`@AppStorage`-backed), plus the destructive cache-clear
-/// and reset-demo-data actions.
+/// the settings store (`@AppStorage`-backed), plus the cache clear and
+/// (Phase 7A) the account: who is signed in, unsent changes, sign out.
 @MainActor
 @Observable
 final class SettingsViewModel {
@@ -30,14 +34,26 @@ final class SettingsViewModel {
     private var updateAutoSync: UpdateAutoSyncUseCase?
     private var updateCacheExpiration: UpdateCacheExpirationUseCase?
     private var clearCache: ClearCacheUseCase?
-    private var resetDemo: ResetDemoDataUseCase?
+    private var authRepository: (any AuthRepository)?
+    private var syncRepository: SyncRepository?
     private var isConfigured = false
 
     func observe(environment: AppEnvironment) async {
         configure(environment)
+        state.accountName = environment.session.account?.name ?? ""
+        state.accountEmail = environment.session.account?.email ?? ""
         guard let observeSettings else { return }
         for await settings in observeSettings() {
             state.settings = settings
+        }
+    }
+
+    /// Phase 7A: the unsent changes, for the Account section and the sign-out warning.
+    func observePendingChanges(environment: AppEnvironment) async {
+        configure(environment)
+        guard let syncRepository else { return }
+        for await sync in syncRepository.observeSyncState() {
+            state.pendingChanges = sync.pendingChangesCount
         }
     }
 
@@ -50,16 +66,12 @@ final class SettingsViewModel {
         catch { state.errorMessage = (error as? AppError)?.errorDescription ?? "Couldn't clear cache." }
     }
 
-    func resetDemoData() async {
-        state.errorMessage = nil
-        state.isResetting = true
-        defer { state.isResetting = false }
-        do {
-            try await resetDemo?()
-        } catch {
-            state.errorMessage = (error as? AppError)?.errorDescription
-                ?? "Couldn't reset demo data (are you offline?)."
-        }
+    /// Phase 7A: one last push of the outbox (10 s at most), then this phone
+    /// forgets the account. RootView then shows the sign-in screen.
+    func signOut() async {
+        state.isSigningOut = true
+        defer { state.isSigningOut = false }
+        await authRepository?.logout()
     }
 
     /// Human label for a cache-expiration option.
@@ -82,7 +94,8 @@ final class SettingsViewModel {
         updateAutoSync = UpdateAutoSyncUseCase(repository: environment.settingsRepository)
         updateCacheExpiration = UpdateCacheExpirationUseCase(repository: environment.settingsRepository)
         clearCache = ClearCacheUseCase(repository: environment.syncRepository)
-        resetDemo = ResetDemoDataUseCase(repository: environment.syncRepository)
+        authRepository = environment.authRepository
+        syncRepository = environment.syncRepository
         isConfigured = true
     }
 }

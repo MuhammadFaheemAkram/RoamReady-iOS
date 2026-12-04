@@ -14,10 +14,11 @@ struct SettingsView: View {
     @Environment(AppEnvironment.self) private var environment
     @State private var model = SettingsViewModel()
     @State private var showClearConfirmation = false
-    @State private var showResetConfirmation = false
+    @State private var showSignOutConfirmation = false
 
     var body: some View {
         Form {
+            accountSection
             appearanceSection
             syncSection
             dataSection
@@ -25,6 +26,7 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .task { await model.observe(environment: environment) }
+        .task { await model.observePendingChanges(environment: environment) }
         .confirmationDialog(
             "Clear cached cities and places? Saved places are kept.",
             isPresented: $showClearConfirmation, titleVisibility: .visible
@@ -32,12 +34,13 @@ struct SettingsView: View {
             Button("Clear Cache", role: .destructive) { model.clearCacheNow() }
             Button("Cancel", role: .cancel) {}
         }
-        .confirmationDialog(
-            "Reset all demo data? This removes saved places and itineraries, then reloads from the bundled data.",
-            isPresented: $showResetConfirmation, titleVisibility: .visible
-        ) {
-            Button("Reset Demo Data", role: .destructive) { Task { await model.resetDemoData() } }
+        // An alert, not a confirmationDialog: on iOS 26 a dialog is a popover
+        // anchored to its view (DevJourney iOS's lesson).
+        .alert("Sign out?", isPresented: $showSignOutConfirmation) {
+            Button("Sign Out", role: .destructive) { Task { await model.signOut() } }
             Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(signOutMessage)
         }
     }
 
@@ -53,6 +56,41 @@ struct SettingsView: View {
 
     private var cacheExpirationBinding: Binding<Int> {
         Binding(get: { model.state.settings.cacheExpirationHours }, set: { model.setCacheExpiration(hours: $0) })
+    }
+
+    /// Phase 7A: unsent changes are lost on sign-out; say so, with the number.
+    private var signOutMessage: String {
+        let pending = model.state.pendingChanges
+        if pending == 0 {
+            return "Your saved places and trips are on the server; they come back when you sign in again. Downloaded cities stay on this phone."
+        }
+        return "\(pending) change\(pending == 1 ? "" : "s") haven't reached the server yet and will be lost. Go online and sync first to keep \(pending == 1 ? "it" : "them")."
+    }
+
+    private var accountSection: some View {
+        Section {
+            LabeledContent("Name", value: model.state.accountName)
+            LabeledContent("Email", value: model.state.accountEmail)
+            Text(model.state.pendingChanges == 0
+                 ? "Everything is synced."
+                 : "\(model.state.pendingChanges) change\(model.state.pendingChanges == 1 ? "" : "s") waiting to sync.")
+                .font(Theme.Font.caption)
+                .foregroundStyle(Theme.Color.secondaryText)
+            Button(role: .destructive) {
+                showSignOutConfirmation = true
+            } label: {
+                HStack {
+                    Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
+                    if model.state.isSigningOut {
+                        Spacer()
+                        ProgressView().controlSize(.small)
+                    }
+                }
+            }
+            .disabled(model.state.isSigningOut)
+        } header: {
+            Text("Account")
+        }
     }
 
     private var appearanceSection: some View {
@@ -77,7 +115,7 @@ struct SettingsView: View {
         } header: {
             Text("Sync")
         } footer: {
-            Text("Cache expiration controls when cached data is considered stale, then expired.")
+            Text("Auto-sync syncs when the app opens. Your changes are always sent a couple of seconds after you make them. Cache expiration controls when a city counts as stale.")
         }
     }
 
@@ -88,26 +126,13 @@ struct SettingsView: View {
             } label: {
                 Label("Clear Cache", systemImage: "trash")
             }
-            Button(role: .destructive) {
-                showResetConfirmation = true
-            } label: {
-                HStack {
-                    Label("Reset Demo Data", systemImage: "arrow.counterclockwise")
-                    if model.state.isResetting {
-                        Spacer()
-                        ProgressView().controlSize(.small)
-                    }
-                }
-            }
-            .disabled(model.state.isResetting)
-
             if let error = model.state.errorMessage {
                 Text(error).font(Theme.Font.caption).foregroundStyle(Theme.Color.error)
             }
         } header: {
             Text("Data")
         } footer: {
-            Text("Clearing keeps saved places. Reset wipes everything and reloads the bundled demo data.")
+            Text("Clearing removes the downloaded cities (the next sync downloads them again). Saved places and trips stay.")
         }
     }
 
@@ -115,7 +140,7 @@ struct SettingsView: View {
         Section("About") {
             LabeledContent("App", value: "RoamReady")
             LabeledContent("Version", value: Self.appVersion)
-            Text("An offline-first travel guide. The UI always reads from a local SwiftData store; the network only ever writes into it.")
+            Text("An offline-first travel guide. The UI always reads from a local SwiftData store; your changes are saved there first and synced with the RoamReady API; cities arrive as offline packs.")
                 .font(Theme.Font.caption)
                 .foregroundStyle(Theme.Color.secondaryText)
         }

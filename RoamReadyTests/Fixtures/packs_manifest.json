@@ -1,0 +1,93 @@
+{
+  "format": 2,
+  "packs": [
+    {
+      "cityId": "barcelona",
+      "cityName": "Barcelona",
+      "version": 3,
+      "sha256": "0cc5271e545aa5ec24d20165220019e1d9cf2c5bd42c4c8b37a2eca465876a97",
+      "url": "/static/packs/barcelona.0cc5271e545aa5ec.json.gz",
+      "bytes": 1996,
+      "gzipBytes": 821,
+      "placeCount": 4,
+      "builtAt": "2026-12-04T12:52:15.430Z"
+    },
+    {
+      "cityId": "cape-town",
+      "cityName": "Cape Town",
+      "version": 3,
+      "sha256": "efe7e048f02ed375e587a28d8fbce8072b5135450d7904bc17a07558bee01829",
+      "url": "/static/packs/cape-town.efe7e048f02ed375.json.gz",
+      "bytes": 1526,
+      "gzipBytes": 680,
+      "placeCount": 3,
+      "builtAt": "2026-12-04T12:52:15.433Z"
+    },
+    {
+      "cityId": "kyoto",
+      "cityName": "Kyoto",
+      "version": 3,
+      "sha256": "92362e7eedc3e53e26d0d0aa1863ca8442a7d1845f6acc476c511ab7439a2b7b",
+      "url": "/static/packs/kyoto.92362e7eedc3e53e.json.gz",
+      "bytes": 1513,
+      "gzipBytes": 695,
+      "placeCount": 3,
+      "builtAt": "2026-12-04T12:52:15.436Z"
+    },
+    {
+      "cityId": "lisbon",
+      "cityName": "Lisbon",
+      "version": 8,
+      "sha256": "f6889910f5abd60c540b01b9995369f4ee3cd4acf5bad02d9a31f255bd9747d1",
+      "url": "/static/packs/lisbon.f6889910f5abd60c.json.gz",
+      "bytes": 1504,
+      "gzipBytes": 696,
+      "placeCount": 3,
+      "builtAt": "2026-12-04T12:56:43.064Z"
+    },
+    {
+      "cityId": "newyork",
+      "cityName": "New York",
+      "version": 3,
+      "sha256": "65ff8291961355ae3d1d5cd7c8b34ed6ce554295f794e3c6f00e98c0c48cbf65",
+      "url": "/static/packs/newyork.65ff8291961355ae.json.gz",
+      "bytes": 1994,
+      "gzipBytes": 822,
+      "placeCount": 4,
+      "builtAt": "2026-12-04T12:52:15.444Z"
+    },
+    {
+      "cityId": "paris",
+      "cityName": "Paris",
+      "version": 3,
+      "sha256": "b08405b3d278bfa142bc6260b678a5cd17738605311140e602fbf62a4e5069a3",
+      "url": "/static/packs/paris.b08405b3d278bfa1.json.gz",
+      "bytes": 1965,
+      "gzipBytes": 815,
+      "placeCount": 4,
+      "builtAt": "2026-12-04T12:52:15.446Z"
+    },
+    {
+      "cityId": "rome",
+      "cityName": "Rome",
+      "version": 3,
+      "sha256": "b87b0fe0d0edd05194b7baadae09f2972e307ab89dce0486119c3c1cc01de3bf",
+      "url": "/static/packs/rome.b87b0fe0d0edd051.json.gz",
+      "bytes": 1949,
+      "gzipBytes": 769,
+      "placeCount": 4,
+      "builtAt": "2026-12-04T12:52:15.449Z"
+    },
+    {
+      "cityId": "tokyo",
+      "cityName": "Tokyo",
+      "version": 3,
+      "sha256": "37ac297cca66c86933a21e60d0ed9f49af9c07026b8434197278b5869294d44d",
+      "url": "/static/packs/tokyo.37ac297cca66c869.json.gz",
+      "bytes": 1972,
+      "gzipBytes": 809,
+      "placeCount": 4,
+      "builtAt": "2026-12-04T12:52:15.451Z"
+    }
+  ]
+}

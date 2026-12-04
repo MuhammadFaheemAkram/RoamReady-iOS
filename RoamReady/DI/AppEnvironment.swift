@@ -16,9 +16,11 @@ import SwiftData
 /// global singleton and every dependency can be swapped for a fake in tests or
 /// previews.
 ///
-/// The offline-first wiring lives here too: the SwiftData `ModelContainer` (the
-/// single source of truth), the fake travel service, the network monitor, the
-/// settings store, and the six repositories that connect them.
+/// Phase 7A: the RoamReady API. The session (Keychain tokens), the API
+/// client, the outbox writer, the sync engine and its scheduler, and the
+/// pack sync join the SwiftData store, the network monitor and the
+/// repositories. The fake travel service and the demo seeding are gone
+/// (previews and tests still seed v1's bundled catalog: BundledCatalog).
 @Observable
 @MainActor
 final class AppEnvironment {
@@ -30,28 +32,42 @@ final class AppEnvironment {
     let syncRepository: SyncRepository
     let settingsRepository: SettingsRepository
 
-    /// Connectivity source. In this demo it is the fake monitor so the offline
-    /// experience can be toggled from the UI; `demoNetworkControl` exposes that
-    /// control when available.
+    // Phase 7A
+    /// Who is signed in (RootView's session gate).
+    let session: AuthSession
+    let authRepository: any AuthRepository
+    let syncEngine: SyncEngine
+    let syncScheduler: SyncScheduler
+
+    /// Connectivity source: the real `NWPathMonitor` in the app.
     let networkMonitor: NetworkMonitor
-    /// Non-nil when the app is running against the togglable fake monitor.
+    /// Non-nil only in previews and tests (a togglable fake monitor).
     let demoNetworkControl: FakeNetworkMonitor?
 
     // Retained so the container and its context outlive the repositories.
     private let modelContainer: ModelContainer
-    private let seeder: DemoDataSeeder
+    private let writer: LocalWriter
+    private let cityStore: CityStore
+    private let placeStore: PlaceStore
+    private let clock: DateProvider
+    private let seedsBundledCatalog: Bool
 
-    private init(
+    init(
         modelContainer: ModelContainer,
-        service: TravelService,
+        api: RoamReadyAPI,
+        session: AuthSession,
         networkMonitor: NetworkMonitor,
         demoNetworkControl: FakeNetworkMonitor?,
         settingsDefaults: UserDefaults,
-        clock: DateProvider
+        clock: DateProvider,
+        seedsBundledCatalog: Bool
     ) {
         self.modelContainer = modelContainer
         self.networkMonitor = networkMonitor
         self.demoNetworkControl = demoNetworkControl
+        self.session = session
+        self.clock = clock
+        self.seedsBundledCatalog = seedsBundledCatalog
 
         let context = modelContainer.mainContext
         let observer = PersistenceObserver()
@@ -62,73 +78,99 @@ final class AppEnvironment {
         let itineraryStore = ItineraryStore(context: context, observer: observer)
         let metadataStore = SyncMetadataStore(context: context, observer: observer)
         let settingsStore = SettingsStore(defaults: settingsDefaults)
+        self.cityStore = cityStore
+        self.placeStore = placeStore
+
+        // The sync (Phase 7A): the writer queues, the scheduler runs the engine.
+        let scheduler = SyncScheduler()
+        let writer = LocalWriter(context: context, observer: observer, scheduler: scheduler)
+        let packSync = PackSync(api: api, context: context, observer: observer, clock: clock)
+        let engine = SyncEngine(
+            api: api, context: context, observer: observer, packSync: packSync,
+            isLoggedIn: { [session] in session.isLoggedIn }, clock: clock
+        )
+        scheduler.engine = engine
+        self.writer = writer
+        self.syncEngine = engine
+        self.syncScheduler = scheduler
+        self.authRepository = APIAuthRepository(
+            api: api, session: session, context: context, observer: observer, scheduler: scheduler
+        )
 
         // Repositories.
-        let cityRepo = CityRepositoryImpl(
-            store: cityStore, service: service, observer: observer, settings: settingsStore, clock: clock
+        self.cityRepository = CityRepositoryImpl(
+            store: cityStore, packSync: packSync, observer: observer, settings: settingsStore, clock: clock
         )
-        let placeRepo = PlaceRepositoryImpl(
-            store: placeStore, cityStore: cityStore, service: service, observer: observer, clock: clock
+        self.placeRepository = PlaceRepositoryImpl(
+            store: placeStore, cityStore: cityStore, packSync: packSync, writer: writer, observer: observer, clock: clock
         )
-        self.cityRepository = cityRepo
-        self.placeRepository = placeRepo
-        self.savedPlaceRepository = SavedPlaceRepositoryImpl(store: placeStore, observer: observer)
-        self.itineraryRepository = ItineraryRepositoryImpl(store: itineraryStore, observer: observer, clock: clock)
+        self.savedPlaceRepository = SavedPlaceRepositoryImpl(store: placeStore, writer: writer, observer: observer, clock: clock)
+        self.itineraryRepository = ItineraryRepositoryImpl(store: itineraryStore, writer: writer, observer: observer, clock: clock)
         self.settingsRepository = SettingsRepositoryImpl(store: settingsStore)
         self.syncRepository = SyncRepositoryImpl(
             cityStore: cityStore,
             placeStore: placeStore,
             itineraryStore: itineraryStore,
             metadataStore: metadataStore,
-            cityRepository: cityRepo,
-            placeRepository: placeRepo,
+            engine: engine,
             networkMonitor: networkMonitor,
             settings: settingsStore,
             observer: observer,
             clock: clock
         )
-
-        self.seeder = DemoDataSeeder(cityRepository: cityRepo, placeRepository: placeRepo, cityStore: cityStore)
     }
 
-    /// Seeds first-launch demo data. Safe to call on every launch — it no-ops
-    /// once the store is populated.
+    /// At launch, before any sync: v1's trips and saved places go into the
+    /// outbox (once; LegacyDataQueue). Previews and tests also seed the
+    /// bundled catalog. Safe to call on every launch.
     func bootstrap() async {
-        await seeder.seedIfNeeded()
+        if seedsBundledCatalog {
+            try? BundledCatalog.seedIfEmpty(cityStore: cityStore, placeStore: placeStore, now: clock.now)
+        }
+        try? LegacyDataQueue.run(context: modelContainer.mainContext, writer: writer, now: clock.now)
     }
 
     // MARK: - Factories
 
-    /// Production configuration: on-disk SwiftData store, fake travel service,
-    /// and a togglable fake network monitor for the offline demo.
+    /// Production configuration: the on-disk SwiftData store (v1's, upgraded
+    /// in place), the RoamReady API, tokens in the Keychain, and the real
+    /// network monitor.
     static func live() -> AppEnvironment {
-        let monitor = FakeNetworkMonitor()
-        let service = ConnectivityAwareTravelService(wrapping: FakeTravelService(), monitor: monitor)
+        let session = AuthSession(
+            store: KeychainTokenStore(service: "BitFuse.RoamReady.auth"),
+            accountStore: UserDefaultsAccountStore()
+        )
+        let api = LiveRoamReadyAPI(client: APIClient(authSession: session))
         return AppEnvironment(
             modelContainer: PersistenceController.makeContainer(inMemory: false),
-            service: service,
-            networkMonitor: monitor,
-            demoNetworkControl: monitor,
+            api: api,
+            session: session,
+            networkMonitor: RealNetworkMonitor(),
+            demoNetworkControl: nil,
             settingsDefaults: .standard,
-            clock: SystemDateProvider()
+            clock: SystemDateProvider(),
+            seedsBundledCatalog: false
         )
     }
 
-    /// Lightweight configuration for SwiftUI previews and tests: in-memory store,
-    /// zero-latency service, and an isolated defaults suite.
-    static func preview() -> AppEnvironment {
+    /// SwiftUI previews and tests: an in-memory store with the bundled
+    /// catalog, a signed-in session in memory, an API that is never reached
+    /// (unless a test passes one), and a togglable fake network monitor.
+    static func preview(api: RoamReadyAPI? = nil, signedIn: Bool = true) -> AppEnvironment {
         let monitor = FakeNetworkMonitor()
-        let service = ConnectivityAwareTravelService(
-            wrapping: FakeTravelService(configuration: .init(artificialDelay: .zero)),
-            monitor: monitor
+        let session = AuthSession(
+            store: InMemoryTokenStore(signedIn ? AuthTokens(accessToken: "preview", refreshToken: "preview") : nil),
+            accountStore: InMemoryAccountStore(signedIn ? Account(id: "u1", email: "demo@roamready.app", name: "Demo Traveller") : nil)
         )
         return AppEnvironment(
             modelContainer: PersistenceController.makeContainer(inMemory: true),
-            service: service,
+            api: api ?? OfflineRoamReadyAPI(),
+            session: session,
             networkMonitor: monitor,
             demoNetworkControl: monitor,
-            settingsDefaults: UserDefaults(suiteName: "roamready.preview") ?? .standard,
-            clock: SystemDateProvider()
+            settingsDefaults: UserDefaults(suiteName: "roamready.preview.\(UUID().uuidString)") ?? .standard,
+            clock: SystemDateProvider(),
+            seedsBundledCatalog: true
         )
     }
 }

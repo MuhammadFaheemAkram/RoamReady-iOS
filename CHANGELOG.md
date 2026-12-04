@@ -4,6 +4,22 @@ All notable changes to RoamReady are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 Conventional Commits.
 
+## [1.1.0] - 2026-12-05 (Phase 7A, `feature/api-binding`)
+
+### Added
+- Connected to the RoamReady API: sign in, sign up, sign out, and a session gate; tokens in the Keychain, refreshed silently (single-flight).
+- The catalog now comes from offline city packs: one manifest check (usually a 304), only changed cities downloaded, each verified with SHA-256.
+- Saved places and trips sync across devices: each change is saved locally with an operation in an outbox, then pushed; changes from other devices are pulled with a cursor.
+- v1's trips and saved places are kept (SwiftData lightweight migration) and uploaded at the first sign-in, with ids lowercased to match the server.
+- Trips can be renamed, deleted (owner only) and reordered by drag (fractional sort keys); trips shared as viewer are read-only.
+- Settings shows the account and warns about unsent changes on sign-out; the Sync Center shows changes waiting to send and the last refused change.
+
+### Removed
+- `FakeTravelService`, `ConnectivityAwareTravelService`, demo seeding and "Reset demo data". The Sync Center's Online switch now exists only in previews and tests.
+
+### Fixed
+- A sync that had just finished read "in 0 seconds"; it now reads "just now".
+
 ## [1.0.0] - 2026-08-05
 
 Initial release — a complete offline-first travel guide, built in six phases.

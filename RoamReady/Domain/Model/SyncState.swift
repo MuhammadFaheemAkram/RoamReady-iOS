@@ -19,6 +19,10 @@ nonisolated struct SyncState: Sendable, Equatable {
     var cachedCitiesCount: Int
     var cachedPlacesCount: Int
     var savedPlacesCount: Int
+    /// Phase 7A: changes in the outbox, not yet accepted by the server.
+    var pendingChangesCount: Int = 0
+    /// Phase 7A: the last thing the server refused, or the last sync error.
+    var lastError: String?
 
     static let empty = SyncState(
         isOnline: true,

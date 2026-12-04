@@ -13,6 +13,8 @@ struct ItineraryDetailState: Equatable {
     var itinerary: Itinerary? = nil
     /// Saved places for this itinerary's city that aren't already added.
     var addablePlaces: [Place] = []
+    /// Phase 7A: a refused action ("You can view this trip, but not change it.").
+    var errorMessage: String? = nil
 }
 
 /// Drives the itinerary detail: observes the itinerary and the saved places for
@@ -30,6 +32,7 @@ final class ItineraryDetailViewModel {
     private var removePlace: RemovePlaceFromItineraryUseCase?
     private var markVisited: MarkPlaceVisitedUseCase?
     private var reorder: ReorderItineraryUseCase?
+    private var rename: RenameItineraryUseCase?
     private var isConfigured = false
 
     private var allSaved: [Place] = []
@@ -46,21 +49,40 @@ final class ItineraryDetailViewModel {
     }
 
     func add(_ place: Place) {
-        try? addPlace?(itineraryId: itineraryId, place: place)
+        run { try self.addPlace?(itineraryId: self.itineraryId, place: place) }
     }
 
     func removeStop(_ stop: ItineraryPlace) {
-        try? removePlace?(stopId: stop.id)
+        run { try self.removePlace?(stopId: stop.id) }
     }
 
     func toggleVisited(_ stop: ItineraryPlace) {
-        try? markVisited?(stopId: stop.id, isVisited: !stop.isVisited)
+        run { try self.markVisited?(stopId: stop.id, isVisited: !stop.isVisited) }
     }
 
     /// Persists a new stop order. The view computes the order from the drag
-    /// gesture (keeping SwiftUI's `move` out of the view model).
+    /// gesture (keeping SwiftUI's `move` out of the view model). Phase 7A:
+    /// only the stops that really moved get a new sort key (MOVE_STOP).
     func reorderStops(_ orderedStopIds: [String]) {
-        try? reorder?(itineraryId: itineraryId, orderedStopIds: orderedStopIds)
+        run { try self.reorder?(itineraryId: self.itineraryId, orderedStopIds: orderedStopIds) }
+    }
+
+    /// Phase 7A: RENAME_TRIP.
+    func renameTrip(to title: String) {
+        run { try self.rename?(id: self.itineraryId, title: title) }
+    }
+
+    func dismissError() {
+        state.errorMessage = nil
+    }
+
+    /// Phase 7A: a refused change is shown (v1 ignored errors: nothing could refuse).
+    private func run(_ action: () throws -> Void) {
+        do {
+            try action()
+        } catch {
+            state.errorMessage = (error as? AppError)?.errorDescription ?? error.localizedDescription
+        }
     }
 
     // MARK: - Private
@@ -68,6 +90,7 @@ final class ItineraryDetailViewModel {
     private func configure(_ environment: AppEnvironment) {
         guard !isConfigured else { return }
         observeItineraries = ObserveItinerariesUseCase(repository: environment.itineraryRepository)
+        rename = RenameItineraryUseCase(repository: environment.itineraryRepository)
         observeSaved = ObserveSavedPlacesUseCase(repository: environment.savedPlaceRepository)
         addPlace = AddPlaceToItineraryUseCase(repository: environment.itineraryRepository)
         removePlace = RemovePlaceFromItineraryUseCase(repository: environment.itineraryRepository)

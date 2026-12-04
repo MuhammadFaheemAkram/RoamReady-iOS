@@ -39,7 +39,7 @@ Reads are reachable *only* through `observe…()` methods, which come from Swift
 ViewModel.refresh() / syncNow()
   → UseCase (Refresh… / SyncAll)
     → Repository.refresh…()
-      → TravelService (bundled JSON, off the main actor)
+      → PackSync / SyncEngine → RoamReady API (city packs; push + pull)
       → Store.upsert (SwiftData save)
       → PersistenceObserver.notifyChange()
   → every active observed stream re-fetches & re-emits
@@ -64,7 +64,7 @@ A failed refresh must never wipe the screen. Because the list is bound to the Sw
 
 ## Connectivity as input, not a gate
 
-`NetworkMonitor` is an abstraction with a real `NWPathMonitor` implementation and a togglable fake used for the demo. Connectivity flows *into* the UI as observable state (`SyncState.isOnline`, the offline banner) — it never blocks reads. `ConnectivityAwareTravelService` makes the demo coherent: toggling offline both shows the banner and causes refreshes to fail gracefully, exercising the cache-preserving path.
+`NetworkMonitor` is an abstraction with a real `NWPathMonitor` implementation and a togglable fake used in previews and tests. Connectivity flows *into* the UI as observable state (`SyncState.isOnline`, the offline banner) — it never blocks reads. Offline, a sync fails fast with `AppError.offline`; my changes wait in the outbox and go out at the next sync (Phase 7A).
 
 ## User-owned data survives everything
 
@@ -84,7 +84,8 @@ Every async surface models: **loading / success / empty / error**, plus **stale 
 |---|---|
 | Change bus + observed streams | `PersistenceObserver`, `makeObservedStream` |
 | Local source of truth | `*Store`, `*Entity` (SwiftData `@Model`) |
-| Remote (fake) | `TravelService`, `FakeTravelService`, `ConnectivityAwareTravelService` |
+| Remote (7A) | `APIClient`, `RoamReadyAPI`, `SyncEngine`, `PackSync` |
+| My changes (7A) | `LocalWriter`, `SyncOperation`, `PendingOperationEntity` (the outbox) |
 | Coordination | `*RepositoryImpl` |
 | Connectivity | `NetworkMonitor`, `AsyncValueBroadcaster` |
 | Freshness | `CachePolicy`, `CacheStatus` |

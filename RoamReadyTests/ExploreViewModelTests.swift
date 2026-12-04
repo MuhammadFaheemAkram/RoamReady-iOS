@@ -30,7 +30,7 @@ struct ExploreViewModelTests {
 
     @Test("refresh loads cities into an empty store")
     func refreshLoadsCities() async {
-        let env = AppEnvironment.preview()   // empty store, not bootstrapped
+        let env = AppEnvironment.preview(api: ScriptedAPI.bundled())   // empty store, not bootstrapped
 
         let model = ExploreViewModel()
         let task = Task { await model.observe(environment: env) }
@@ -40,7 +40,8 @@ struct ExploreViewModelTests {
         #expect(model.state.cities.isEmpty)
 
         await model.refresh()
-        await waitUntil { !model.state.cities.isEmpty }
+        // Phase 7A: packs install one city at a time (the list grows as they arrive).
+        await waitUntil { model.state.cities.count == 5 }
         #expect(model.state.cities.count == 5)
         #expect(model.state.errorMessage == nil)
     }

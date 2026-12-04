@@ -21,9 +21,17 @@ enum PersistenceController {
         PlaceEntity.self,
         ItineraryEntity.self,
         ItineraryPlaceEntity.self,
-        SyncMetadata.self
+        SyncMetadata.self,
+        // Phase 7A
+        PendingOperationEntity.self,
+        CityPackEntity.self
     ])
 
+    /// Phase 7A: the SAME on-disk store as v1. SwiftData upgrades it in place
+    /// (a lightweight migration: every new property has a default), so v1's
+    /// trips and saved places are kept; `LegacyDataQueue` then queues them for
+    /// the server.
+    ///
     /// Creates a container.
     /// - Parameter inMemory: when `true`, data lives only for the process
     ///   lifetime. Used by previews and unit tests so each run starts clean.

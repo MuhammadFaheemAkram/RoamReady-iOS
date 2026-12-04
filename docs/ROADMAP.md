@@ -1,6 +1,6 @@
 # Roadmap
 
-RoamReady was built in six strict phases, each a single commit.
+RoamReady was built in six strict phases, each a single commit; Phase 7 connects it to the RoamReady API.
 
 ## Shipped
 
@@ -10,12 +10,16 @@ RoamReady was built in six strict phases, each a single commit.
 - ✅ **Phase 4 — Places + Saved Places**: observe places, category filter + search, save/unsave, fully-offline Saved screen grouped by city.
 - ✅ **Phase 5 — Itinerary + Sync Center**: offline itinerary CRUD (add/remove/visit/reorder), Sync Center (state, manual sync, clear cache, activity log, demo connectivity toggle).
 - ✅ **Phase 6 — Settings + Docs + CI**: appearance/auto-sync/cache-expiration settings, reset demo data, full docs, GitHub templates, CI.
+- ✅ **Phase 7A — The RoamReady API** (`feature/api-binding`): accounts and a session gate; the catalog from city packs (manifest + SHA-256-checked downloads); saved places and trips synced through an outbox and a pull cursor; v1's data kept and uploaded; trip rename, delete and drag reorder; viewer trips read-only. See [PHASE_7A_SUMMARY.md](PHASE_7A_SUMMARY.md).
+
+## Next
+
+- **Phase 7B**: shared trips (invites, members, activity); trip dates and days, route distances, "Optimize route", "Split into days", "Open in Maps"; "Near me" in Places; push notifications.
 
 ## Future
 
 - **Background sync** with `BGTaskScheduler`, honoring the `autoSync` setting.
-- **Real backend**: swap `FakeTravelService` for a `URLSession` client (no caller changes). Add server timestamps / versioning for multi-device conflict handling.
-- **Richer offline**: pre-download images for saved places; queue outbound changes when offline.
+- **Richer offline**: pre-download images for saved places; download only the cities marked for offline use.
 - **Itinerary**: dates/day grouping, multiple itineraries per city, share/export.
 - **Persisted sync log** (currently session-only) in SwiftData.
 - **Undo** for destructive actions (remove saved place, clear cache).

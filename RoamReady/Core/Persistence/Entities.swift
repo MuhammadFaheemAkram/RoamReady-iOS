@@ -23,8 +23,18 @@ final class CityEntity {
     var imageURLString: String?
     var travelTips: [String]
     /// When this record was last written from the remote service — the basis for
-    /// all cache-freshness calculations.
+    /// all cache-freshness calculations. Phase 7A: when the server last
+    /// CONFIRMED it (a pack download, or a manifest check that said "unchanged").
     var lastUpdated: Date
+
+    // Phase 7A (from the city's pack). Defaults: what a v1 row gets in the
+    // lightweight migration, until the first pack download replaces it.
+    var latitude: Double = 0
+    var longitude: Double = 0
+    var timeZone: String = "UTC"
+    var placeCount: Int = 0
+    /// The server's content version of this city.
+    var version: Int = 0
 
     @Relationship(deleteRule: .cascade, inverse: \PlaceEntity.city)
     var places: [PlaceEntity]
@@ -62,8 +72,15 @@ final class PlaceEntity {
     var categoryRaw: String
     var imageURLString: String?
     var rating: Double
+    /// Phase 7A: MY data, synced (SAVE_PLACE / UNSAVE_PLACE through the outbox).
     var isSaved: Bool
     var lastUpdated: Date
+
+    // Phase 7A.
+    var latitude: Double = 0
+    var longitude: Double = 0
+    /// "© OpenStreetMap contributors" for imported places.
+    var attribution: String?
 
     var city: CityEntity?
 
@@ -95,12 +112,16 @@ final class PlaceEntity {
 }
 
 /// SwiftData model for an itinerary and its ordered stops.
+///
+/// Phase 7A: synced with the server's trips. `id` is a lowercase UUID, the
+/// SAME id on the server. `role` is MY role in it (OWNER, EDITOR, VIEWER).
 @Model
 final class ItineraryEntity {
     @Attribute(.unique) var id: String
     var title: String
     var cityId: String
     var createdAt: Date
+    var role: String = "OWNER"
 
     @Relationship(deleteRule: .cascade, inverse: \ItineraryPlaceEntity.itinerary)
     var places: [ItineraryPlaceEntity]
@@ -114,6 +135,9 @@ final class ItineraryEntity {
     }
 }
 
+/// One stop. Phase 7A: ordered by `sortKey` (a fractional index, the
+/// server's order) instead of `order`; v1's `order` is turned into keys once
+/// (`LegacyDataQueue`) and then no longer read.
 @Model
 final class ItineraryPlaceEntity {
     @Attribute(.unique) var id: String
@@ -121,6 +145,10 @@ final class ItineraryPlaceEntity {
     var name: String
     var isVisited: Bool
     var order: Int
+    var sortKey: String = ""
+    var visitedAt: Date?
+    var latitude: Double = 0
+    var longitude: Double = 0
 
     var itinerary: ItineraryEntity?
 
@@ -144,9 +172,61 @@ final class SyncMetadata {
     var lastSuccessfulSync: Date?
     var lastFailedSync: Date?
 
+    // Phase 7A: the sync's bookmarks. In the store, not UserDefaults, so the
+    // cursor is saved by the SAME save() as the changes it covers.
+    /// Where the last pull stopped (opaque, from the server).
+    var pullCursor: String?
+    /// The pack manifest's ETag, for If-None-Match (a 304 = nothing new).
+    var manifestEtag: String?
+    /// The last thing the server refused (shown in the Sync Center).
+    var lastError: String?
+    /// v1's trips and saved places were put in the outbox (once, after the upgrade).
+    var legacyQueued: Bool = false
+
     init(id: String = "singleton", lastSuccessfulSync: Date? = nil, lastFailedSync: Date? = nil) {
         self.id = id
         self.lastSuccessfulSync = lastSuccessfulSync
         self.lastFailedSync = lastFailedSync
+    }
+}
+
+/// THE OUTBOX (Phase 7A): every change the server hasn't accepted yet, as the
+/// OPERATION the API expects, in the order it happened (`sequence`).
+/// Written by the SAME save() as the change itself (LocalWriter).
+@Model
+final class PendingOperationEntity {
+    @Attribute(.unique) var opId: String
+    var type: String
+    /// The trip / stop / place it's about. (Not `entity`: that name clashes
+    /// with NSManagedObject.entity and crashes save().)
+    var entityId: String
+    /// The operation's JSON, exactly as it will be pushed.
+    var payload: Data
+    var createdAt: Date
+    var sequence: Int
+
+    init(opId: String, type: String, entityId: String, payload: Data, createdAt: Date, sequence: Int) {
+        self.opId = opId
+        self.type = type
+        self.entityId = entityId
+        self.payload = payload
+        self.createdAt = createdAt
+        self.sequence = sequence
+    }
+}
+
+/// Which pack (SHA-256) of each city is installed (Phase 7A).
+@Model
+final class CityPackEntity {
+    @Attribute(.unique) var cityId: String
+    var sha256: String
+    var version: Int
+    var installedAt: Date
+
+    init(cityId: String, sha256: String, version: Int, installedAt: Date) {
+        self.cityId = cityId
+        self.sha256 = sha256
+        self.version = version
+        self.installedAt = installedAt
     }
 }

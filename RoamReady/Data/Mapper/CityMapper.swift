@@ -22,7 +22,7 @@ enum CityMapper {
             imageURLString: dto.imageURL,
             travelTips: dto.travelTips,
             lastUpdated: now
-        )
+        ).withPackFields(dto)
     }
 
     /// Updates an existing entity in place, refreshing its `lastUpdated` stamp.
@@ -33,6 +33,7 @@ enum CityMapper {
         entity.imageURLString = dto.imageURL
         entity.travelTips = dto.travelTips
         entity.lastUpdated = now
+        entity.withPackFields(dto)
     }
 
     /// Produces the domain value, deriving `cacheStatus` from the entity's
@@ -48,5 +49,18 @@ enum CityMapper {
             lastUpdated: entity.lastUpdated,
             cacheStatus: policy.status(lastUpdated: entity.lastUpdated, now: now)
         )
+    }
+}
+
+extension CityEntity {
+    /// Phase 7A: the fields only the API sends.
+    @discardableResult
+    func withPackFields(_ dto: CityDTO) -> CityEntity {
+        latitude = dto.latitude
+        longitude = dto.longitude
+        timeZone = dto.timeZone
+        placeCount = dto.placeCount
+        version = dto.version
+        return self
     }
 }
