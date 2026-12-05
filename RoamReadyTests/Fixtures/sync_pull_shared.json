@@ -1,0 +1,121 @@
+{
+  "changes": [
+    {
+      "entity": "TRIP",
+      "id": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+      "deleted": false,
+      "record": {
+        "id": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+        "cityId": "lisbon",
+        "title": "Lisbon long weekend",
+        "ownerId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "role": "EDITOR",
+        "startDate": "2027-05-12",
+        "endDate": "2027-05-13",
+        "createdAt": "2026-12-04T17:44:19.651Z",
+        "updatedAt": "2026-12-04T17:44:19.651Z"
+      }
+    },
+    {
+      "entity": "MEMBER",
+      "id": "3ba2d90f-7229-44e2-a97d-4d4e8152859d:971208be-ea3f-45f3-afd3-875d527cab2d",
+      "deleted": false,
+      "record": {
+        "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+        "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "name": "Sara Owner",
+        "role": "OWNER",
+        "joinedAt": "2026-12-04T17:44:19.656Z"
+      }
+    },
+    {
+      "entity": "STOP",
+      "id": "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+      "deleted": false,
+      "record": {
+        "placeId": "time-out-market",
+        "cityId": "lisbon",
+        "name": "Time Out Market",
+        "description": "A lively hall gathering many of the city's favorite kitchens.",
+        "category": "FOOD",
+        "imageUrl": "https://images.unsplash.com/photo-1552566626-52f8b828add9",
+        "rating": 4.4,
+        "latitude": 38.7069,
+        "longitude": -9.1459,
+        "id": "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+        "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+        "sortKey": "V",
+        "visited": false,
+        "visitedAt": null,
+        "dayIndex": 1,
+        "note": null,
+        "addedAt": "2026-12-04T17:44:19.651Z",
+        "updatedAt": "2026-12-04T17:44:19.651Z"
+      }
+    },
+    {
+      "entity": "STOP",
+      "id": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+      "deleted": false,
+      "record": {
+        "placeId": "belem-tower",
+        "cityId": "lisbon",
+        "name": "Belém Tower",
+        "description": "A riverside symbol of Portugal's Age of Discovery.",
+        "category": "LANDMARK",
+        "imageUrl": "https://images.unsplash.com/photo-1555881400-69a2384ed2e6",
+        "rating": 4.6,
+        "latitude": 38.6916,
+        "longitude": -9.216,
+        "id": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+        "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+        "sortKey": "W",
+        "visited": false,
+        "visitedAt": null,
+        "dayIndex": null,
+        "note": "Book tickets online",
+        "addedAt": "2026-12-04T17:44:19.651Z",
+        "updatedAt": "2026-12-04T17:44:19.651Z"
+      }
+    },
+    {
+      "entity": "STOP",
+      "id": "aa1d81e5-5c6d-419e-9eb0-956303942f3d",
+      "deleted": false,
+      "record": {
+        "placeId": "gulbenkian",
+        "cityId": "lisbon",
+        "name": "Gulbenkian Museum",
+        "description": "An intimate collection spanning ancient and modern art.",
+        "category": "MUSEUM",
+        "imageUrl": "https://images.unsplash.com/photo-1564399579883-451a5d44ec08",
+        "rating": 4.7,
+        "latitude": 38.7372,
+        "longitude": -9.1546,
+        "id": "aa1d81e5-5c6d-419e-9eb0-956303942f3d",
+        "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+        "sortKey": "X",
+        "visited": true,
+        "visitedAt": "2026-12-04T17:44:19.802Z",
+        "dayIndex": null,
+        "note": null,
+        "addedAt": "2026-12-04T17:44:19.651Z",
+        "updatedAt": "2026-12-04T17:44:19.800Z"
+      }
+    },
+    {
+      "entity": "MEMBER",
+      "id": "3ba2d90f-7229-44e2-a97d-4d4e8152859d:e7ebedab-f183-4f13-8962-e27980e88ffa",
+      "deleted": false,
+      "record": {
+        "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+        "userId": "e7ebedab-f183-4f13-8962-e27980e88ffa",
+        "name": "Ali Friend",
+        "role": "EDITOR",
+        "joinedAt": "2026-12-04T17:44:19.739Z"
+      }
+    }
+  ],
+  "cursor": "683848.0",
+  "hasMore": false
+}

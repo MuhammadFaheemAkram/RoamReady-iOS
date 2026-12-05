@@ -122,6 +122,9 @@ final class ItineraryEntity {
     var cityId: String
     var createdAt: Date
     var role: String = "OWNER"
+    /// Phase 7B: calendar days IN THE CITY ("2027-05-12"), both or neither.
+    var startDate: String?
+    var endDate: String?
 
     @Relationship(deleteRule: .cascade, inverse: \ItineraryPlaceEntity.itinerary)
     var places: [ItineraryPlaceEntity]
@@ -149,6 +152,9 @@ final class ItineraryPlaceEntity {
     var visitedAt: Date?
     var latitude: Double = 0
     var longitude: Double = 0
+    /// Phase 7B: the day of the trip (1 = the first), nil = not scheduled; a short note.
+    var dayIndex: Int?
+    var note: String?
 
     var itinerary: ItineraryEntity?
 
@@ -182,6 +188,15 @@ final class SyncMetadata {
     var lastError: String?
     /// v1's trips and saved places were put in the outbox (once, after the upgrade).
     var legacyQueued: Bool = false
+    /// Phase 7B: which version of the app's stored fields the pulls so far
+    /// filled. 7A's pulls already carried trip dates, stop days, notes and
+    /// members, but 7A had nowhere to keep them, and its cursor moved past
+    /// them. Below `SyncMetadata.currentFieldsVersion`, the next sync pulls
+    /// everything once (Android: MIGRATION_2_3 resets the cursor).
+    var storedFieldsVersion: Int = 0
+
+    /// Phase 7B stores trip dates, stop days and notes, and members: version 2.
+    nonisolated static let currentFieldsVersion = 2
 
     init(id: String = "singleton", lastSuccessfulSync: Date? = nil, lastFailedSync: Date? = nil) {
         self.id = id
@@ -212,6 +227,30 @@ final class PendingOperationEntity {
         self.payload = payload
         self.createdAt = createdAt
         self.sequence = sequence
+    }
+}
+
+/// Phase 7B: one person in a trip, as the server says (MEMBER changes of
+/// the pull). Never edited here, so never in the outbox: sharing actions go
+/// to the server first, and the pull brings the result.
+@Model
+final class TripMemberEntity {
+    /// "<tripId>:<userId>", the change's id in the pull.
+    @Attribute(.unique) var key: String
+    var tripId: String
+    var userId: String
+    var name: String
+    /// OWNER, EDITOR or VIEWER.
+    var role: String
+    var joinedAt: Date
+
+    init(tripId: String, userId: String, name: String, role: String, joinedAt: Date) {
+        self.key = "\(tripId):\(userId)"
+        self.tripId = tripId
+        self.userId = userId
+        self.name = name
+        self.role = role
+        self.joinedAt = joinedAt
     }
 }
 

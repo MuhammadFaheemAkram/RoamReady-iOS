@@ -19,6 +19,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             accountSection
+            tripsSection
             appearanceSection
             syncSection
             dataSection
@@ -27,6 +28,7 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .task { await model.observe(environment: environment) }
         .task { await model.observePendingChanges(environment: environment) }
+        .task { await model.observeAccountSettings(environment: environment) }
         .confirmationDialog(
             "Clear cached cities and places? Saved places are kept.",
             isPresented: $showClearConfirmation, titleVisibility: .visible
@@ -91,6 +93,29 @@ struct SettingsView: View {
         } header: {
             Text("Account")
         }
+    }
+
+    /// Phase 7B: settings stored on the ACCOUNT (every device of it follows them).
+    private var tripsSection: some View {
+        Section {
+            Picker("Distances", selection: Binding(get: { model.state.account.distanceUnit }, set: { model.setDistanceUnit($0) })) {
+                Text("Kilometres").tag("KM")
+                Text("Miles").tag("MI")
+            }
+            Toggle("Trip reminders", isOn: Binding(get: { model.state.account.tripReminders }, set: { model.setTripReminders($0) }))
+            Toggle("Shared-trip alerts", isOn: Binding(get: { model.state.account.collaboratorAlerts }, set: { model.setCollaboratorAlerts($0) }))
+            if let error = model.state.accountError {
+                Text(error).font(Theme.Font.caption).foregroundStyle(Theme.Color.error)
+            }
+        } header: {
+            HStack {
+                Text("Trips and notifications")
+                if model.state.isSavingAccount { ProgressView().controlSize(.mini) }
+            }
+        } footer: {
+            Text("Saved on your account. Trip reminders: \u{201C}Your trip starts tomorrow\u{201D}, the evening before (on this iPhone too). Shared-trip alerts are push notifications to your Android devices; on iPhone, see each trip's Activity.")
+        }
+        .disabled(model.state.isSavingAccount)
     }
 
     private var appearanceSection: some View {

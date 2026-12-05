@@ -1,0 +1,11 @@
+{
+  "id": "a503a8e7-1f64-4bb8-8976-75a33f44081b",
+  "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+  "role": "EDITOR",
+  "maxUses": 5,
+  "uses": 0,
+  "expiresAt": "2026-12-11T17:44:19.712Z",
+  "createdAt": "2026-12-04T17:44:19.709Z",
+  "token": "test-invite-token",
+  "url": "roamready://invite/test-invite-token"
+}

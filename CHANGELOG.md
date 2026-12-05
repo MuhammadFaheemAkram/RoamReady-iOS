@@ -4,6 +4,24 @@ All notable changes to RoamReady are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 Conventional Commits.
 
+## [1.2.0] - 2026-12-05 (Phase 7B, `feature/api-binding`)
+
+### Added
+- Shared trips: invite links (editors or viewers) through the share sheet, `roamready://invite` links with a preview and Join, role changes, hand-over, remove, leave, and an activity feed per trip.
+- Trip planning: dates in the city's calendar, a day and a note per stop, "Day 2 of 3 · Lisbon time", walking distances computed on the phone (equal to the server's `/route`), Optimize route and Split into days applied as outbox operations, Open in Maps.
+- Near me: places within a 5 km walk, from the server, or from the downloaded cities when offline.
+- Trip reminders as local notifications (18:00 in the city, the evening before); a tap opens the trip.
+- Account settings on the server: kilometres or miles, trip reminders, shared-trip alerts.
+- "Join a friend's trip" from a pasted link.
+
+### Changed
+- After the upgrade, the first sync pulls everything once, so trip dates, stop days, notes and members already on the server are stored.
+- A trip's activity refreshes a few seconds after each change, and its times keep ageing.
+
+### Fixed
+- A crash when tapping a notification (the delegate's completion handler ran off the main thread).
+- Joining from an invite now opens the trip (the navigation waited for the sheet to close).
+
 ## [1.1.0] - 2026-12-05 (Phase 7A, `feature/api-binding`)
 
 ### Added

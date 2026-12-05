@@ -4,7 +4,7 @@
 
 > Built with SwiftUI, SwiftData, `@Observable`, and async/await on iOS 17+ (Swift 6 language mode).
 
-**This branch (`feature/api-binding`, Phase 7A)** connects the app to the real RoamReady API (`~/BitFuse/Python/roamready-api`): accounts, offline city packs, and saved places and trips synced across devices. `main` keeps the original fake-service version. See [Backend integration](docs/BACKEND_INTEGRATION.md) and [Phase 7A](docs/PHASE_7A_SUMMARY.md).
+**This branch (`feature/api-binding`, Phases 7A and 7B)** connects the app to the real RoamReady API (`~/BitFuse/Python/roamready-api`): accounts, offline city packs, saved places and trips synced across devices (7A); shared trips, trip planning, Near me and trip reminders (7B). `main` keeps the original fake-service version. See [Backend integration](docs/BACKEND_INTEGRATION.md), [Phase 7A](docs/PHASE_7A_SUMMARY.md) and [Phase 7B](docs/PHASE_7B_SUMMARY.md).
 
 ---
 
@@ -52,6 +52,10 @@ User refreshes / auto-sync fires
 - (7A) **City packs** — the catalog downloads as offline packs: one manifest check, only changed cities, each verified with SHA-256.
 - (7A) **Synced trips** — saved places and trips sync across devices through an outbox (works offline, sends later) and a pull cursor.
 - (7A) **Trip editing** — rename, delete and drag stops into a new order; trips shared with you show your role (a viewer can't edit).
+- (7B) **Shared trips** — invite links for editors or viewers (share sheet, `roamready://invite`), preview and join, roles, leave, activity.
+- (7B) **Trip planning** — dates in the city's calendar, a day and a note per stop, walking distances computed on the phone, Optimize route and Split into days (the server proposes, you apply), Open in Maps.
+- (7B) **Near me** — places within a walk, from the server or (offline) from the downloaded cities.
+- (7B) **Trip reminders** — "Your trip starts tomorrow", a local notification the evening before; the tap opens the trip.
 
 ---
 
@@ -147,7 +151,7 @@ SwiftData is a modern Swift-native wrapper built **on top of Core Data**. Each `
 
 ## Testing
 
-Swift Testing with protocol-based fakes and an in-memory `ModelContainer` — **65 tests across 14 suites**. Coverage includes cache-status calculation, refresh-writes-to-store, save/unsave, search/filter, sync-state calculation, clear-cache, settings updates, SwiftData CRUD, and ViewModel behavior. 7A adds API contract tests on recorded answers, the sort-key port checked against the server's own outputs, the pack decoder, the sync engine against a scripted API, and the v1 upgrade. See [docs/TESTING.md](docs/TESTING.md).
+Swift Testing with protocol-based fakes and an in-memory `ModelContainer` — **91 tests across 18 suites**. Coverage includes cache-status calculation, refresh-writes-to-store, save/unsave, search/filter, sync-state calculation, clear-cache, settings updates, SwiftData CRUD, and ViewModel behavior. 7A adds API contract tests on recorded answers, the sort-key port checked against the server's own outputs, the pack decoder, the sync engine against a scripted API, and the v1 upgrade. 7B adds the route checked against the server's recorded `/route` to the metre, trip days in the city's clock, the reminder's time, planning operations and proposals, shared trips, Near me (online and offline) and account settings. See [docs/TESTING.md](docs/TESTING.md).
 
 ---
 
@@ -162,7 +166,7 @@ Swift Testing with protocol-based fakes and an in-memory `ModelContainer` — **
 **Project**:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), [docs/LEARNING_NOTES.md](docs/LEARNING_NOTES.md), [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md), [docs/ROADMAP.md](docs/ROADMAP.md).
 - [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md) — running the app against the RoamReady API.
-- Per-phase learning summaries: [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) … [`docs/PHASE_6_SUMMARY.md`](docs/PHASE_6_SUMMARY.md), [`docs/PHASE_7A_SUMMARY.md`](docs/PHASE_7A_SUMMARY.md).
+- Per-phase learning summaries: [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) … [`docs/PHASE_6_SUMMARY.md`](docs/PHASE_6_SUMMARY.md), [`docs/PHASE_7A_SUMMARY.md`](docs/PHASE_7A_SUMMARY.md), [`docs/PHASE_7B_SUMMARY.md`](docs/PHASE_7B_SUMMARY.md).
 
 ---
 
@@ -178,7 +182,7 @@ See [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) for the full gallery (including S
 
 ## Roadmap
 
-Built in six strict phases: Foundation → Data/Offline foundation → Explore + City Detail → Places + Saved → Itinerary + Sync Center → Settings + Docs + CI. Phase 7A (this branch) connects the RoamReady API; Phase 7B adds shared trips, trip planning, "Near me" and push. See `docs/ROADMAP.md`.
+Built in six strict phases: Foundation → Data/Offline foundation → Explore + City Detail → Places + Saved → Itinerary + Sync Center → Settings + Docs + CI. Phase 7A (this branch) connects the RoamReady API; Phase 7B adds shared trips, trip planning, "Near me" and trip reminders. See `docs/ROADMAP.md`.
 
 ---
 

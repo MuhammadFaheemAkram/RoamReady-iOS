@@ -16,6 +16,11 @@ struct SettingsState: Equatable {
     var accountEmail = ""
     var pendingChanges = 0
     var isSigningOut = false
+    /// Phase 7B: the account's settings ON THE SERVER (cached for offline reading).
+    var account = AccountSettings()
+    var isSavingAccount = false
+    /// Why the last account change didn't happen (shown in that section).
+    var accountError: String? = nil
 }
 
 /// Drives Settings. Observes the persisted settings and applies changes through
@@ -36,6 +41,7 @@ final class SettingsViewModel {
     private var clearCache: ClearCacheUseCase?
     private var authRepository: (any AuthRepository)?
     private var syncRepository: SyncRepository?
+    private var accountSettings: AccountSettingsRepository?
     private var isConfigured = false
 
     func observe(environment: AppEnvironment) async {
@@ -54,6 +60,37 @@ final class SettingsViewModel {
         guard let syncRepository else { return }
         for await sync in syncRepository.observeSyncState() {
             state.pendingChanges = sync.pendingChangesCount
+        }
+    }
+
+    /// Phase 7B: the server-side settings, as last fetched.
+    func observeAccountSettings(environment: AppEnvironment) async {
+        configure(environment)
+        guard let accountSettings else { return }
+        Task { try? await accountSettings.refresh() } // the freshest, when online
+        for await value in accountSettings.observe() {
+            state.account = value
+        }
+    }
+
+    func setDistanceUnit(_ unit: String) { saveAccount { try await $0.setDistanceUnit(unit) } }
+    func setCollaboratorAlerts(_ enabled: Bool) { saveAccount { try await $0.setCollaboratorAlerts(enabled) } }
+    func setTripReminders(_ enabled: Bool) { saveAccount { try await $0.setTripReminders(enabled) } }
+
+    /// ONE field PATCHed; done only when the server said so (offline: an error, the old value stays).
+    private func saveAccount(_ change: @escaping @MainActor (AccountSettingsRepository) async throws -> Void) {
+        guard let accountSettings else { return }
+        state.isSavingAccount = true
+        state.accountError = nil
+        Task {
+            do {
+                try await change(accountSettings)
+            } catch AppError.offline {
+                state.accountError = "You're offline: these settings live on your account, so changing them needs a connection."
+            } catch {
+                state.accountError = (error as? AppError)?.errorDescription ?? error.localizedDescription
+            }
+            state.isSavingAccount = false
         }
     }
 
@@ -96,6 +133,7 @@ final class SettingsViewModel {
         clearCache = ClearCacheUseCase(repository: environment.syncRepository)
         authRepository = environment.authRepository
         syncRepository = environment.syncRepository
+        accountSettings = environment.accountSettingsRepository
         isConfigured = true
     }
 }

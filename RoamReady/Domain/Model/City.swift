@@ -22,4 +22,6 @@ nonisolated struct City: Identifiable, Sendable, Equatable {
     let travelTips: [String]
     let lastUpdated: Date
     let cacheStatus: CacheStatus
+    /// Phase 7B: the city's clock ("Europe/Lisbon"): trip days are counted in it.
+    var timeZone: String = "UTC"
 }

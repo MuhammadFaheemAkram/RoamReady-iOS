@@ -177,7 +177,9 @@ nonisolated struct ChangeDTO: Decodable, Sendable {
         case savedPlace(SavedPlaceRecordDTO)
         case trip(TripRecordDTO)
         case stop(StopRecordDTO)
-        /// MEMBER (stored from 7B) or a kind from a newer server.
+        /// Phase 7B: who is in a trip.
+        case member(MemberRecordDTO)
+        /// A kind from a newer server: ignored.
         case other
     }
 
@@ -203,6 +205,7 @@ nonisolated struct ChangeDTO: Decodable, Sendable {
         case "SAVED_PLACE": record = .savedPlace(try c.decode(SavedPlaceRecordDTO.self, forKey: .record))
         case "TRIP": record = .trip(try c.decode(TripRecordDTO.self, forKey: .record))
         case "STOP": record = .stop(try c.decode(StopRecordDTO.self, forKey: .record))
+        case "MEMBER": record = .member(try c.decode(MemberRecordDTO.self, forKey: .record))
         default: record = .other
         }
     }
@@ -249,6 +252,182 @@ nonisolated struct StopRecordDTO: Decodable, Sendable {
     /// 7B: the day of the trip and a note.
     let dayIndex: Int?
     let note: String?
+}
+
+// MARK: - Phase 7B: who is in a trip (a MEMBER change of the pull)
+
+/// One person in a trip. The change's id is "<tripId>:<userId>".
+nonisolated struct MemberRecordDTO: Decodable, Sendable {
+    let tripId: String
+    let userId: String
+    let name: String
+    /// OWNER, EDITOR or VIEWER.
+    let role: String
+    let joinedAt: String
+}
+
+// MARK: - Phase 7B: shared trips (Phase 4 of the API)
+//
+//   owner:   POST /me/trips/{id}/invites  -> {token, url: "roamready://invite/<token>"}  (shown once)
+//   friend:  opens the link -> POST /invites/preview {token} -> "Sara invites you to Lisbon weekend"
+//            -> POST /invites/accept {token} -> a member; the next pull brings the trip
+
+nonisolated struct InviteCreateDTO: Encodable, Sendable {
+    /// EDITOR or VIEWER: what people who join with this link can do.
+    let role: String
+    var maxUses = 5
+    var expiresInDays = 7
+}
+
+nonisolated struct InviteCreatedDTO: Decodable, Sendable {
+    let id: String
+    let tripId: String
+    let role: String
+    let maxUses: Int
+    let uses: Int
+    let expiresAt: String
+    /// The link to share. Only its hash is kept on the server: this is the only chance to see it.
+    let url: String
+}
+
+nonisolated struct InviteTokenDTO: Encodable, Sendable {
+    let token: String
+}
+
+nonisolated struct InvitePreviewDTO: Decodable, Sendable {
+    let tripId: String
+    let title: String
+    let cityId: String
+    let cityName: String
+    let role: String
+    /// The inviter's name; nil if their account was deleted.
+    let invitedBy: String?
+    let memberCount: Int
+    let expiresAt: String
+    let alreadyMember: Bool
+}
+
+nonisolated struct InviteAcceptedDTO: Decodable, Sendable {
+    let tripId: String
+    let role: String
+    let alreadyMember: Bool
+}
+
+nonisolated struct MemberDTO: Decodable, Sendable {
+    let tripId: String
+    let userId: String
+    let name: String
+    let role: String
+    let joinedAt: String
+}
+
+nonisolated struct MemberRoleDTO: Encodable, Sendable {
+    let role: String
+}
+
+nonisolated struct ActivityItemDTO: Decodable, Sendable {
+    nonisolated struct Actor: Decodable, Sendable {
+        let userId: String
+        let name: String
+    }
+
+    let id: Int
+    let kind: String
+    /// nil when the account was deleted.
+    let actor: Actor?
+    /// Ready to show: "Ali visited Gulbenkian Museum".
+    let text: String
+    let createdAt: String
+}
+
+nonisolated struct ActivityPageDTO: Decodable, Sendable {
+    /// Newest first.
+    let items: [ActivityItemDTO]
+    /// ?before= for older items; nil at the end.
+    let nextBefore: Int?
+}
+
+// MARK: - Phase 7B: planning (Phase 5 of the API)
+
+nonisolated struct RouteTotalsDTO: Decodable, Sendable, Equatable {
+    let distanceM: Int
+    let walkingM: Int
+    let walkingMinutes: Int
+}
+
+/// What /optimize and /split-days propose: MOVE_STOP {stopId, sortKey} and
+/// SET_STOP_DAY {stopId, dayIndex}, without an opId (the app adds one to each
+/// if the traveller applies them).
+nonisolated struct ProposedOperation: Decodable, Sendable, Equatable {
+    let type: String
+    let stopId: String
+    var sortKey: String? = nil
+    var dayIndex: Int? = nil
+}
+
+nonisolated struct OptimizeRequestDTO: Encodable, Sendable {
+    /// One day (1 = the first), or nil for the whole trip (sent as null).
+    let dayIndex: Int?
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(dayIndex, forKey: .dayIndex) // null, not left out
+    }
+
+    private enum CodingKeys: String, CodingKey { case dayIndex }
+}
+
+/// /optimize: a shorter order, as ready-made MOVE_STOP operations.
+nonisolated struct OptimizeResponseDTO: Decodable, Sendable {
+    let tripId: String
+    let dayIndex: Int?
+    let order: [String]
+    let before: RouteTotalsDTO
+    let after: RouteTotalsDTO
+    /// 0: the current order is already the best found.
+    let savedM: Int
+    let operations: [ProposedOperation]
+}
+
+nonisolated struct ProposedDayDTO: Decodable, Sendable {
+    let dayIndex: Int
+    let stopIds: [String]
+    let totals: RouteTotalsDTO
+}
+
+/// /split-days: nearby stops on the same day, as SET_STOP_DAY (+ MOVE_STOP) operations.
+/// 409 TRIP_HAS_NO_DATES before the trip has dates.
+nonisolated struct SplitDaysResponseDTO: Decodable, Sendable {
+    let tripId: String
+    let dayCount: Int
+    let days: [ProposedDayDTO]
+    let operations: [ProposedOperation]
+}
+
+// MARK: - Phase 7B: near me, account settings
+
+/// GET /places/nearby: a place and how far it is from the point sent.
+nonisolated struct NearbyPlaceDTO: Decodable, Sendable {
+    let id: String
+    let cityId: String
+    let cityName: String
+    let name: String
+    let category: String
+    let latitude: Double
+    let longitude: Double
+    let distanceM: Int
+}
+
+/// The account's settings on the SERVER (they drive what the server does:
+/// which pushes it sends). GET /settings; PATCH /settings with ONE field.
+nonisolated struct AccountSettingsDTO: Decodable, Sendable, Equatable {
+    let timeZone: String
+    /// KM or MI: how distances are SHOWN. The API always sends metres.
+    let distanceUnit: String
+    /// Push me when someone else changes a trip I share.
+    let collaboratorAlerts: Bool
+    /// "Your trip starts tomorrow", at 18:00 in the trip's city.
+    let tripReminders: Bool
 }
 
 // MARK: - Auth (from DevJourney iOS)

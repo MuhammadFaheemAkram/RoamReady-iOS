@@ -97,6 +97,83 @@ final class ScriptedAPI: RoamReadyAPI {
         return try JSONDecoder().decode(PullResponseDTO.self, from: Data(#"{"changes":[],"cursor":"1.0","hasMore":false}"#.utf8))
     }
 
+    // MARK: Phase 7B: the API's recorded answers (Fixtures/, shared with Android)
+
+    /// "createInvite EDITOR", "leave <tripId>", ...: what the app asked the server to do.
+    private(set) var sharingCalls: [String] = []
+    private(set) var settingsPatches: [[String: SettingValue]] = []
+    var nearbyAnswer: [NearbyPlaceDTO]?
+    private var accountSettings = AccountSettingsDTO(timeZone: "UTC", distanceUnit: "KM", collaboratorAlerts: true, tripReminders: true)
+
+    func createInvite(tripId: String, role: String) async throws -> InviteCreatedDTO {
+        if let error { throw error }
+        sharingCalls.append("createInvite \(role)")
+        return try Recorded.decode("invite_created.json")
+    }
+
+    func previewInvite(token: String) async throws -> InvitePreviewDTO {
+        if let error { throw error }
+        return try Recorded.decode("invite_preview.json")
+    }
+
+    func acceptInvite(token: String) async throws -> InviteAcceptedDTO {
+        if let error { throw error }
+        sharingCalls.append("accept \(token)")
+        return try Recorded.decode("invite_accepted.json")
+    }
+
+    func changeMemberRole(tripId: String, userId: String, role: String) async throws -> MemberDTO {
+        if let error { throw error }
+        sharingCalls.append("role \(userId) \(role)")
+        return try Recorded.decode("member_role_changed.json")
+    }
+
+    func removeMember(tripId: String, userId: String) async throws {
+        if let error { throw error }
+        sharingCalls.append("remove \(userId)")
+    }
+
+    func leaveTrip(tripId: String) async throws {
+        if let error { throw error }
+        sharingCalls.append("leave \(tripId)")
+    }
+
+    func activity(tripId: String) async throws -> ActivityPageDTO {
+        if let error { throw error }
+        return try Recorded.decode("activity.json")
+    }
+
+    func optimize(tripId: String, dayIndex: Int?) async throws -> OptimizeResponseDTO {
+        if let error { throw error }
+        return try Recorded.decode("optimize.json")
+    }
+
+    func splitDays(tripId: String) async throws -> SplitDaysResponseDTO {
+        if let error { throw error }
+        return try Recorded.decode("split_days.json")
+    }
+
+    func nearby(latitude: Double, longitude: Double, radiusM: Int, limit: Int) async throws -> [NearbyPlaceDTO] {
+        if let error { throw error }
+        return try nearbyAnswer ?? Recorded.decode("nearby.json")
+    }
+
+    func settings() async throws -> AccountSettingsDTO {
+        if let error { throw error }
+        return accountSettings
+    }
+
+    func patchSettings(_ fields: [String: SettingValue]) async throws -> AccountSettingsDTO {
+        if let error { throw error }
+        settingsPatches.append(fields)
+        var unit = accountSettings.distanceUnit, alerts = accountSettings.collaboratorAlerts, reminders = accountSettings.tripReminders
+        if case .string(let value)? = fields["distanceUnit"] { unit = value }
+        if case .bool(let value)? = fields["collaboratorAlerts"] { alerts = value }
+        if case .bool(let value)? = fields["tripReminders"] { reminders = value }
+        accountSettings = AccountSettingsDTO(timeZone: "UTC", distanceUnit: unit, collaboratorAlerts: alerts, tripReminders: reminders)
+        return accountSettings
+    }
+
     private func packJSON(for city: CityDTO) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]

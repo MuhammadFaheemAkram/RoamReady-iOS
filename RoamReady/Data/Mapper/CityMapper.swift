@@ -47,7 +47,8 @@ enum CityMapper {
             imageURL: entity.imageURLString.flatMap(URL.init(string:)),
             travelTips: entity.travelTips,
             lastUpdated: entity.lastUpdated,
-            cacheStatus: policy.status(lastUpdated: entity.lastUpdated, now: now)
+            cacheStatus: policy.status(lastUpdated: entity.lastUpdated, now: now),
+            timeZone: entity.timeZone
         )
     }
 }

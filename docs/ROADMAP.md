@@ -12,9 +12,11 @@ RoamReady was built in six strict phases, each a single commit; Phase 7 connects
 - ✅ **Phase 6 — Settings + Docs + CI**: appearance/auto-sync/cache-expiration settings, reset demo data, full docs, GitHub templates, CI.
 - ✅ **Phase 7A — The RoamReady API** (`feature/api-binding`): accounts and a session gate; the catalog from city packs (manifest + SHA-256-checked downloads); saved places and trips synced through an outbox and a pull cursor; v1's data kept and uploaded; trip rename, delete and drag reorder; viewer trips read-only. See [PHASE_7A_SUMMARY.md](PHASE_7A_SUMMARY.md).
 
+- ✅ **Phase 7B — Shared trips, planning, Near me, reminders** (`feature/api-binding`): invite links and members; dates, days, notes, the route computed on the phone, Optimize / Split as outbox operations, Open in Maps; Near me with an offline fallback; local trip reminders; account settings on the server. See [PHASE_7B_SUMMARY.md](PHASE_7B_SUMMARY.md).
+
 ## Next
 
-- **Phase 7B**: shared trips (invites, members, activity); trip dates and days, route distances, "Optimize route", "Split into days", "Open in Maps"; "Near me" in Places; push notifications.
+- **Push on iOS** (APNs through Firebase): collaborators' changes and server-sent reminders.
 
 ## Future
 

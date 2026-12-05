@@ -2,6 +2,22 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Phase 7B: invite links, roamready://invite/<token> (a custom scheme:
+	     universal links would need a real https domain). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>BitFuse.RoamReady.invite</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>roamready</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Phase 7B: Near me. One position, while the app is open; approximate is enough. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>RoamReady uses your location to show places within a walk of you.</string>
 	<!-- Phase 7A: plain http only to LOCAL addresses (the RoamReady API on
 	     the Mac: 127.0.0.1 in the Simulator, 192.168.x.x from an iPhone).
 	     Everything else still needs https. The other keys are generated

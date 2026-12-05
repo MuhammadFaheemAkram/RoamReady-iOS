@@ -24,4 +24,7 @@ nonisolated struct Place: Identifiable, Sendable, Equatable {
     /// Denormalised city name, kept so saved places can be grouped by city and
     /// remain fully usable offline even after the parent city cache is cleared.
     let cityName: String
+    /// Phase 7B: where it is (Near me, the trip's route). 0/0 = not known yet.
+    var latitude: Double = 0
+    var longitude: Double = 0
 }

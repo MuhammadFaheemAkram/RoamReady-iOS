@@ -66,6 +66,57 @@ protocol ItineraryRepository {
     func reorder(itineraryId: String, orderedStopIds: [String]) throws
     /// Delete an itinerary.
     func deleteItinerary(id: String) throws
+    /// Phase 7B: dates in the city ("2027-05-12"), both or neither (SET_TRIP_DATES).
+    func setDates(itineraryId: String, startDate: String?, endDate: String?) throws
+    /// Phase 7B: the day a stop is planned for, nil = not scheduled (SET_STOP_DAY).
+    func setStopDay(stopId: String, dayIndex: Int?) throws
+    /// Phase 7B: a stop's note, nil = none (SET_STOP_NOTE).
+    func setStopNote(stopId: String, note: String?) throws
+    /// Phase 7B: the server's Optimize / Split proposals, applied as our own edits.
+    func applyProposals(itineraryId: String, proposals: [ProposedOperation]) throws
+}
+
+/// Phase 7B: sharing a trip. Members are READ from the store (the pull keeps
+/// them); every change goes to the SERVER first, then a sync brings the
+/// result. These change what OTHER people may do, so they wait for the
+/// server instead of going through the outbox.
+@MainActor
+protocol SharingRepository {
+    func observeMembers(tripId: String) -> AsyncStream<[TripMember]>
+    /// A new link for EDITOR or VIEWER: "roamready://invite/<token>" (shown once).
+    func createInvite(tripId: String, role: String) async throws -> String
+    func previewInvite(token: String) async throws -> InvitePreview
+    /// Joins, syncs (the trip arrives), and returns the trip's id.
+    func acceptInvite(token: String) async throws -> String
+    func changeRole(tripId: String, userId: String, role: String) async throws
+    func removeMember(tripId: String, userId: String) async throws
+    /// Left on the server, then gone from this device.
+    func leave(tripId: String) async throws
+    func activity(tripId: String) async throws -> [ActivityItem]
+}
+
+/// Phase 7B: the server's planner. It PROPOSES; the traveller decides.
+@MainActor
+protocol PlanningRepository {
+    func optimize(tripId: String, dayIndex: Int?) async throws -> OptimizeProposal
+    func splitDays(tripId: String) async throws -> SplitDaysProposal
+}
+
+/// Phase 7B: places within a walk, from the server or (offline) the downloaded cities.
+@MainActor
+protocol NearbyRepository {
+    func nearby(latitude: Double, longitude: Double) async -> NearbyResult
+}
+
+/// Phase 7B: the account's settings that live on the SERVER (cached for offline reading).
+@MainActor
+protocol AccountSettingsRepository {
+    func observe() -> AsyncStream<AccountSettings>
+    var current: AccountSettings { get }
+    func refresh() async throws
+    func setDistanceUnit(_ unit: String) async throws
+    func setCollaboratorAlerts(_ enabled: Bool) async throws
+    func setTripReminders(_ enabled: Bool) async throws
 }
 
 @MainActor

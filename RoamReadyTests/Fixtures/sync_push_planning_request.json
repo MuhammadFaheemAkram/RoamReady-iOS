@@ -1,0 +1,23 @@
+{
+  "operations": [
+    {
+      "opId": "2d15ca75-1214-46fd-a718-4302de72ff2c",
+      "type": "SET_TRIP_DATES",
+      "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+      "startDate": "2027-05-12",
+      "endDate": "2027-05-13"
+    },
+    {
+      "opId": "408a3b28-bd7a-4da0-ac64-111e416a5e0e",
+      "type": "SET_STOP_DAY",
+      "stopId": "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+      "dayIndex": 1
+    },
+    {
+      "opId": "daeee1f8-0981-4859-a3ac-527f56099fec",
+      "type": "SET_STOP_NOTE",
+      "stopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+      "note": "Book tickets online"
+    }
+  ]
+}

@@ -48,6 +48,14 @@ The outbox: one row per operation not yet accepted by the server. `opId` (`@Attr
 ### `CityPackEntity` (7A)
 Which pack of each city is installed: `cityId` (unique), `version`, `sha256`, `installedAt`. A city whose manifest hash differs is downloaded again.
 
+### Phase 7B
+- `ItineraryEntity` + `startDate`, `endDate` (plain dates in the city, both or neither).
+- `ItineraryPlaceEntity` + `dayIndex` (1 = the first day; nil = not scheduled), `note`.
+- `TripMemberEntity` (new): `key` "<tripId>:<userId>" (unique), `tripId`, `userId`, `name`, `role`, `joinedAt`. Written only by the pull.
+- `SyncMetadata` + `storedFieldsVersion` (see `SYNC_STRATEGY.md`: pull everything once).
+
+All optional or defaulted, so the 7A store upgrades in place too.
+
 ### Upgrading v1's store
 Every new property has a default value, so SwiftData migrates the v1 store in place (lightweight migration). v1's data is then queued for upload once, at start-up, by `LegacyDataQueue` (see `PHASE_7A_SUMMARY.md`).
 

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "time-out-market",
+    "cityId": "lisbon",
+    "name": "Time Out Market",
+    "description": "A lively hall gathering many of the city's favorite kitchens.",
+    "category": "FOOD",
+    "imageUrl": "https://images.unsplash.com/photo-1552566626-52f8b828add9",
+    "rating": 4.4,
+    "latitude": 38.7069,
+    "longitude": -9.1459,
+    "attribution": null,
+    "updatedAt": "2026-12-04T12:56:43.044Z",
+    "cityName": "Lisbon",
+    "distanceM": 961
+  },
+  {
+    "id": "gulbenkian",
+    "cityId": "lisbon",
+    "name": "Gulbenkian Museum",
+    "description": "An intimate collection spanning ancient and modern art.",
+    "category": "MUSEUM",
+    "imageUrl": "https://images.unsplash.com/photo-1564399579883-451a5d44ec08",
+    "rating": 4.7,
+    "latitude": 38.7372,
+    "longitude": -9.1546,
+    "attribution": null,
+    "updatedAt": "2026-12-04T12:56:43.044Z",
+    "cityName": "Lisbon",
+    "distanceM": 2905
+  }
+]

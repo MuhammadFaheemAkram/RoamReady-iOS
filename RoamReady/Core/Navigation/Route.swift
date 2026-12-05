@@ -20,4 +20,6 @@ enum Route: Hashable {
     case places(cityId: String)
     /// Detail screen for a single itinerary.
     case itineraryDetail(itineraryId: String)
+    /// Phase 7B: places within a walk of me.
+    case nearMe
 }

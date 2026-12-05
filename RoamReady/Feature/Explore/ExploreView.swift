@@ -18,6 +18,14 @@ struct ExploreView: View {
         content
             .navigationTitle("Explore")
             .background(Theme.Color.background)
+            .toolbar {
+                // Phase 7B: places within a walk of me.
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: Route.nearMe) {
+                        Label("Near me", systemImage: "location.circle")
+                    }
+                }
+            }
             .searchable(text: $model.searchText, prompt: "Search cities or countries")
             .refreshable { await model.refresh() }
             .task { await model.observe(environment: environment) }

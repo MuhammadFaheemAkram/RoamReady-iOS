@@ -48,7 +48,9 @@ enum PlaceMapper {
             imageURL: entity.imageURLString.flatMap(URL.init(string:)),
             rating: entity.rating,
             isSaved: entity.isSaved,
-            cityName: entity.cityName
+            cityName: entity.cityName,
+            latitude: entity.latitude,
+            longitude: entity.longitude
         )
     }
 }

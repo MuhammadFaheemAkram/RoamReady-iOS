@@ -1,0 +1,6 @@
+{
+  "timeZone": "UTC",
+  "distanceUnit": "MI",
+  "collaboratorAlerts": true,
+  "tripReminders": true
+}

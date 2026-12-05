@@ -21,6 +21,8 @@ struct RouteDestination: View {
             PlacesView(cityId: cityId)
         case .itineraryDetail(let itineraryId):
             ItineraryDetailView(itineraryId: itineraryId)
+        case .nearMe:
+            NearMeView()
         }
     }
 }

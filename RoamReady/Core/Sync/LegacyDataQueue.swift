@@ -77,6 +77,7 @@ enum LocalUserData {
         try context.delete(model: ItineraryEntity.self) // stops cascade
         try context.delete(model: ItineraryPlaceEntity.self)
         try context.delete(model: PendingOperationEntity.self)
+        try context.delete(model: TripMemberEntity.self) // 7B
         for place in try context.fetch(FetchDescriptor<PlaceEntity>(predicate: #Predicate { $0.isSaved })) {
             if place.city == nil {
                 context.delete(place) // a snapshot of a place no longer in the catalog

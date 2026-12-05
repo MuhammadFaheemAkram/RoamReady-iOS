@@ -1,0 +1,16 @@
+[
+  {
+    "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+    "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+    "name": "Sara Owner",
+    "role": "OWNER",
+    "joinedAt": "2026-12-04T17:44:19.656Z"
+  },
+  {
+    "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+    "userId": "e7ebedab-f183-4f13-8962-e27980e88ffa",
+    "name": "Ali Friend",
+    "role": "EDITOR",
+    "joinedAt": "2026-12-04T17:44:19.739Z"
+  }
+]

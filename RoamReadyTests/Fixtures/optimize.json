@@ -1,0 +1,27 @@
+{
+  "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+  "dayIndex": null,
+  "order": [
+    "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+    "aa1d81e5-5c6d-419e-9eb0-956303942f3d",
+    "af747c3d-46ed-4fa8-83af-a9ffce01d7b0"
+  ],
+  "before": {
+    "distanceM": 13671,
+    "walkingM": 17773,
+    "walkingMinutes": 223
+  },
+  "after": {
+    "distanceM": 10807,
+    "walkingM": 14049,
+    "walkingMinutes": 176
+  },
+  "savedM": 3724,
+  "operations": [
+    {
+      "type": "MOVE_STOP",
+      "stopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+      "sortKey": "Y"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+  "dayCount": 2,
+  "days": [
+    {
+      "dayIndex": 1,
+      "stopIds": [
+        "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+        "aa1d81e5-5c6d-419e-9eb0-956303942f3d"
+      ],
+      "totals": {
+        "distanceM": 3453,
+        "walkingM": 4489,
+        "walkingMinutes": 57
+      }
+    },
+    {
+      "dayIndex": 2,
+      "stopIds": [
+        "af747c3d-46ed-4fa8-83af-a9ffce01d7b0"
+      ],
+      "totals": {
+        "distanceM": 0,
+        "walkingM": 0,
+        "walkingMinutes": 0
+      }
+    }
+  ],
+  "operations": [
+    {
+      "type": "SET_STOP_DAY",
+      "stopId": "aa1d81e5-5c6d-419e-9eb0-956303942f3d",
+      "dayIndex": 1
+    },
+    {
+      "type": "SET_STOP_DAY",
+      "stopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+      "dayIndex": 2
+    },
+    {
+      "type": "MOVE_STOP",
+      "stopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+      "sortKey": "Y"
+    }
+  ]
+}

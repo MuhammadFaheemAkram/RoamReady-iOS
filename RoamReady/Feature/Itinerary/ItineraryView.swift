@@ -8,19 +8,50 @@
 import SwiftUI
 
 /// The Itinerary list: trip plans built from saved places. Fully offline.
+/// Phase 7B: trips shared with me too, and "Join a friend's trip" (a pasted invite link).
 struct ItineraryView: View {
     @Environment(AppEnvironment.self) private var environment
     @State private var model = ItineraryListViewModel()
     @State private var showCreate = false
+    @State private var showJoin = false
+    @State private var joinText = ""
+    @State private var joinError: String?
 
     var body: some View {
         content
             .navigationTitle("Itinerary")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showCreate = true } label: { Image(systemName: "plus") }
+                    Menu {
+                        Button("New itinerary", systemImage: "plus") { showCreate = true }
+                        Button("Join a friend's trip", systemImage: "person.2") {
+                            joinText = ""
+                            showJoin = true
+                        }
+                    } label: { Image(systemName: "plus") }
                         .accessibilityLabel("New itinerary")
                 }
+            }
+            .alert("Join a friend's trip", isPresented: $showJoin) {
+                TextField("roamready://invite/…", text: $joinText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Continue") {
+                    // The invite sheet (RootView) previews it: who, what, which role; then Join.
+                    if let token = AppLinks.inviteToken(from: joinText) {
+                        environment.links.pendingInviteToken = token
+                    } else {
+                        joinError = "That isn't a RoamReady invite link. It starts with roamready://invite/"
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Paste the invite link your friend sent you.")
+            }
+            .alert("Not an invite link", isPresented: Binding(get: { joinError != nil }, set: { if !$0 { joinError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(joinError ?? "")
             }
             .task { await model.observe(environment: environment) }
             .sheet(isPresented: $showCreate) {
@@ -76,6 +107,10 @@ private struct ItineraryRow: View {
                 Label("\(itinerary.places.count) stops", systemImage: "mappin")
                 if !itinerary.places.isEmpty {
                     Label("\(visitedCount) visited", systemImage: "checkmark.circle")
+                }
+                if !itinerary.isOwner {
+                    // Phase 7B: shared with me.
+                    Label(itinerary.role == "EDITOR" ? "Editor" : "Viewer", systemImage: "person.2")
                 }
             }
             .font(Theme.Font.caption)

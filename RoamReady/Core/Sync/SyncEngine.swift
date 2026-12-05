@@ -202,7 +202,10 @@ final class SyncEngine {
     // MARK: - 2. Pull
 
     private func pull(fromStart: Bool) async throws {
-        let cursor = fromStart ? nil : try SyncMetadata.load(in: context).pullCursor
+        let metadata = try SyncMetadata.load(in: context)
+        // 7B: an app that stores more fields than the pulls so far filled pulls everything once.
+        let outdated = metadata.storedFieldsVersion < SyncMetadata.currentFieldsVersion
+        let cursor = fromStart || outdated ? nil : metadata.pullCursor
         guard let cursor else {
             try await pullEverything()
             return
@@ -265,8 +268,12 @@ final class SyncEngine {
         for place in try context.fetch(FetchDescriptor<PlaceEntity>(predicate: #Predicate { $0.isSaved })) {
             if !serverSaved.contains(place.id) && !pending.contains(place.id) { place.isSaved = false }
         }
+        // 7B: members are never edited here (no outbox): the server's list replaces ours.
+        try context.delete(model: TripMemberEntity.self)
         for change in changes { try apply(change, pending: pending) }
-        try SyncMetadata.load(in: context).pullCursor = cursor
+        let metadata = try SyncMetadata.load(in: context)
+        metadata.pullCursor = cursor
+        metadata.storedFieldsVersion = SyncMetadata.currentFieldsVersion
         try context.save()
         observer.notifyChange()
     }
@@ -287,7 +294,9 @@ final class SyncEngine {
             }
         case "TRIP":
             if change.deleted {
-                if let trip = try fetchTrip(change.id) { context.delete(trip) } // deleted, or I left it
+                // Deleted, or I'm no longer in it: the trip, its stops and its members go.
+                if let trip = try fetchTrip(change.id) { context.delete(trip) }
+                try deleteMembers(tripId: change.id)
             } else if case .trip(let record)? = change.record {
                 try storeTrip(record)
             }
@@ -297,9 +306,39 @@ final class SyncEngine {
             } else if case .stop(let record)? = change.record {
                 try storeStop(record)
             }
+        case "MEMBER":
+            // 7B: who is in a trip. The id is "<tripId>:<userId>".
+            if change.deleted {
+                if let member = try fetchMember(change.id) { context.delete(member) }
+            } else if case .member(let record)? = change.record {
+                try storeMember(record)
+            }
         default:
-            break // MEMBER: stored from 7B (members and activity)
+            break // a kind from a newer server: ignored
         }
+    }
+
+    private func storeMember(_ record: MemberRecordDTO) throws {
+        let joinedAt = ISODate.parse(record.joinedAt) ?? clock.now
+        if let member = try fetchMember("\(record.tripId):\(record.userId)") {
+            member.name = record.name
+            member.role = record.role
+            member.joinedAt = joinedAt
+        } else {
+            context.insert(TripMemberEntity(tripId: record.tripId, userId: record.userId, name: record.name, role: record.role, joinedAt: joinedAt))
+        }
+    }
+
+    private func deleteMembers(tripId: String) throws {
+        for member in try context.fetch(FetchDescriptor<TripMemberEntity>(predicate: #Predicate { $0.tripId == tripId })) {
+            context.delete(member)
+        }
+    }
+
+    private func fetchMember(_ key: String) throws -> TripMemberEntity? {
+        var descriptor = FetchDescriptor<TripMemberEntity>(predicate: #Predicate { $0.key == key })
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
     }
 
     /// The place's saved flag; when its city isn't downloaded yet, a row
@@ -318,14 +357,17 @@ final class SyncEngine {
     }
 
     private func storeTrip(_ record: TripRecordDTO) throws {
-        if let trip = try fetchTrip(record.id) {
-            trip.title = record.title
-            trip.role = record.role
+        let trip: ItineraryEntity
+        if let existing = try fetchTrip(record.id) {
+            trip = existing
         } else {
-            let trip = ItineraryEntity(id: record.id, title: record.title, cityId: record.cityId, createdAt: ISODate.parse(record.createdAt) ?? clock.now)
-            trip.role = record.role
+            trip = ItineraryEntity(id: record.id, title: record.title, cityId: record.cityId, createdAt: ISODate.parse(record.createdAt) ?? clock.now)
             context.insert(trip)
         }
+        trip.title = record.title
+        trip.role = record.role
+        trip.startDate = record.startDate // 7B
+        trip.endDate = record.endDate
     }
 
     private func storeStop(_ record: StopRecordDTO) throws {
@@ -344,6 +386,8 @@ final class SyncEngine {
         stop.sortKey = record.sortKey
         stop.latitude = record.latitude
         stop.longitude = record.longitude
+        stop.dayIndex = record.dayIndex // 7B
+        stop.note = record.note
     }
 
     private func fetchPlace(_ id: String) throws -> PlaceEntity? {

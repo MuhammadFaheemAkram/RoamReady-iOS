@@ -39,6 +39,16 @@ final class AppEnvironment {
     let syncEngine: SyncEngine
     let syncScheduler: SyncScheduler
 
+    // Phase 7B
+    let sharingRepository: SharingRepository
+    let planningRepository: PlanningRepository
+    let nearbyRepository: NearbyRepository
+    let accountSettingsRepository: AccountSettingsRepositoryImpl
+    /// Invite links and notification taps -> the right screen.
+    let links = AppLinks()
+    /// "Your trip starts tomorrow", as local notifications.
+    let tripReminders: TripReminderScheduler
+
     /// Connectivity source: the real `NWPathMonitor` in the app.
     let networkMonitor: NetworkMonitor
     /// Non-nil only in previews and tests (a togglable fake monitor).
@@ -60,7 +70,8 @@ final class AppEnvironment {
         demoNetworkControl: FakeNetworkMonitor?,
         settingsDefaults: UserDefaults,
         clock: DateProvider,
-        seedsBundledCatalog: Bool
+        seedsBundledCatalog: Bool,
+        reminderCenter: ReminderCenter? = nil
     ) {
         self.modelContainer = modelContainer
         self.networkMonitor = networkMonitor
@@ -107,6 +118,11 @@ final class AppEnvironment {
         self.savedPlaceRepository = SavedPlaceRepositoryImpl(store: placeStore, writer: writer, observer: observer, clock: clock)
         self.itineraryRepository = ItineraryRepositoryImpl(store: itineraryStore, writer: writer, observer: observer, clock: clock)
         self.settingsRepository = SettingsRepositoryImpl(store: settingsStore)
+        self.sharingRepository = SharingRepositoryImpl(api: api, context: context, observer: observer, engine: engine)
+        self.planningRepository = PlanningRepositoryImpl(api: api, context: context)
+        self.nearbyRepository = NearbyRepositoryImpl(api: api, context: context, networkMonitor: networkMonitor)
+        self.accountSettingsRepository = AccountSettingsRepositoryImpl(api: api, defaults: settingsDefaults)
+        self.tripReminders = TripReminderScheduler(center: reminderCenter ?? SilentReminderCenter(), clock: clock)
         self.syncRepository = SyncRepositoryImpl(
             cityStore: cityStore,
             placeStore: placeStore,
@@ -149,7 +165,8 @@ final class AppEnvironment {
             demoNetworkControl: nil,
             settingsDefaults: .standard,
             clock: SystemDateProvider(),
-            seedsBundledCatalog: false
+            seedsBundledCatalog: false,
+            reminderCenter: SystemReminderCenter()
         )
     }
 

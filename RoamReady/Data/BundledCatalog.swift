@@ -44,4 +44,16 @@ final class OfflineRoamReadyAPI: RoamReadyAPI {
     func downloadPack(path: String) async throws -> Data { throw AppError.offline }
     func push(operations: [Data]) async throws -> PushResponseDTO { throw AppError.offline }
     func pull(cursor: String?) async throws -> PullResponseDTO { throw AppError.offline }
+    func createInvite(tripId: String, role: String) async throws -> InviteCreatedDTO { throw AppError.offline }
+    func previewInvite(token: String) async throws -> InvitePreviewDTO { throw AppError.offline }
+    func acceptInvite(token: String) async throws -> InviteAcceptedDTO { throw AppError.offline }
+    func changeMemberRole(tripId: String, userId: String, role: String) async throws -> MemberDTO { throw AppError.offline }
+    func removeMember(tripId: String, userId: String) async throws { throw AppError.offline }
+    func leaveTrip(tripId: String) async throws { throw AppError.offline }
+    func activity(tripId: String) async throws -> ActivityPageDTO { throw AppError.offline }
+    func optimize(tripId: String, dayIndex: Int?) async throws -> OptimizeResponseDTO { throw AppError.offline }
+    func splitDays(tripId: String) async throws -> SplitDaysResponseDTO { throw AppError.offline }
+    func nearby(latitude: Double, longitude: Double, radiusM: Int, limit: Int) async throws -> [NearbyPlaceDTO] { throw AppError.offline }
+    func settings() async throws -> AccountSettingsDTO { throw AppError.offline }
+    func patchSettings(_ fields: [String: SettingValue]) async throws -> AccountSettingsDTO { throw AppError.offline }
 }

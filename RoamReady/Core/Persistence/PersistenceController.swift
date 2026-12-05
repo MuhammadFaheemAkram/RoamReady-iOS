@@ -24,7 +24,9 @@ enum PersistenceController {
         SyncMetadata.self,
         // Phase 7A
         PendingOperationEntity.self,
-        CityPackEntity.self
+        CityPackEntity.self,
+        // Phase 7B
+        TripMemberEntity.self
     ])
 
     /// Phase 7A: the SAME on-disk store as v1. SwiftData upgrades it in place

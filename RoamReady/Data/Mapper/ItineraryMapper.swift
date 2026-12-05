@@ -14,9 +14,16 @@ enum ItineraryMapper {
         let stops = sortedStops(entity.places)
             .enumerated()
             .map { index, stop in
-                ItineraryPlace(id: stop.id, placeId: stop.placeId, name: stop.name, isVisited: stop.isVisited, order: index, sortKey: stop.sortKey)
+                ItineraryPlace(
+                    id: stop.id, placeId: stop.placeId, name: stop.name, isVisited: stop.isVisited, order: index,
+                    sortKey: stop.sortKey, dayIndex: stop.dayIndex, note: stop.note,
+                    latitude: stop.latitude, longitude: stop.longitude
+                )
             }
-        return Itinerary(id: entity.id, title: entity.title, cityId: entity.cityId, places: stops, role: entity.role)
+        return Itinerary(
+            id: entity.id, title: entity.title, cityId: entity.cityId, places: stops, role: entity.role,
+            startDate: entity.startDate, endDate: entity.endDate
+        )
     }
 
     /// Byte order (Swift's `<` on these ASCII keys), like SQLite and the server's COLLATE "C".

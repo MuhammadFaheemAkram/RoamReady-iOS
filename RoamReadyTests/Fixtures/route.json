@@ -1,0 +1,51 @@
+{
+  "tripId": "3ba2d90f-7229-44e2-a97d-4d4e8152859d",
+  "dayIndex": null,
+  "stops": [
+    {
+      "stopId": "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+      "name": "Time Out Market",
+      "latitude": 38.7069,
+      "longitude": -9.1459,
+      "dayIndex": 1,
+      "visited": false
+    },
+    {
+      "stopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+      "name": "Belém Tower",
+      "latitude": 38.6916,
+      "longitude": -9.216,
+      "dayIndex": null,
+      "visited": false
+    },
+    {
+      "stopId": "aa1d81e5-5c6d-419e-9eb0-956303942f3d",
+      "name": "Gulbenkian Museum",
+      "latitude": 38.7372,
+      "longitude": -9.1546,
+      "dayIndex": null,
+      "visited": false
+    }
+  ],
+  "legs": [
+    {
+      "distanceM": 6317,
+      "walkingM": 8212,
+      "walkingMinutes": 103,
+      "fromStopId": "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+      "toStopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0"
+    },
+    {
+      "distanceM": 7355,
+      "walkingM": 9561,
+      "walkingMinutes": 120,
+      "fromStopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+      "toStopId": "aa1d81e5-5c6d-419e-9eb0-956303942f3d"
+    }
+  ],
+  "totals": {
+    "distanceM": 13671,
+    "walkingM": 17773,
+    "walkingMinutes": 223
+  }
+}

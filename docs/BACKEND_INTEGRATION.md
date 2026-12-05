@@ -1,4 +1,4 @@
-# Backend integration (Phase 7A)
+# Backend integration (Phases 7A and 7B)
 
 RoamReady talks to the **RoamReady API**, a FastAPI + PostGIS backend in
 `~/BitFuse/Python/roamready-api`. This branch (`feature/api-binding`) holds
@@ -47,8 +47,37 @@ Tokens are kept in the Keychain (service `BitFuse.RoamReady.auth`).
 | Every sync, 1 | `POST /me/sync/push` (the outbox, ≤ 100 operations per request) |
 | Every sync, 2 | `GET /me/sync/pull?cursor=&limit=200` (pages until `hasMore` is false) |
 | Every sync, 3 | `GET /packs/manifest` (`If-None-Match`), then `GET /static/packs/<city>.<hash>.json.gz` for changed cities only |
+| 7B: a trip | `POST /me/trips/{id}/optimize`, `/split-days` (proposals); `GET /me/trips/{id}/activity` |
+| 7B: sharing | `POST /me/trips/{id}/invites`; `POST /invites/preview`, `/invites/accept`; `PATCH`/`DELETE /me/trips/{id}/members/{userId}`; `POST /me/trips/{id}/leave` |
+| 7B: Near me | `GET /places/nearby?lat=&lng=&radiusM=5000&limit=20` |
+| 7B: account | `GET`/`PATCH /settings` |
 
 The catalog comes ONLY from packs; the app doesn't call `/cities` or `/places`.
+The route's distances are computed on the phone (the same formulas as
+`GET /me/trips/{id}/route`, checked in the tests), so the app doesn't call it.
+There is no `PUT /me/devices/…`: this app has no Firebase, so no push token.
+
+## Invite links (7B)
+
+The API's invite URL is `roamready://invite/<token>`; `Info.plist` registers
+the `roamready` scheme. To open one on the simulator:
+
+```bash
+xcrun simctl openurl booted "roamready://invite/<token>"
+```
+
+Or paste the link in Itinerary › + › "Join a friend's trip".
+
+## Near me and reminders on the simulator (7B)
+
+```bash
+xcrun simctl location booted set 38.7139,-9.1394
+```
+
+puts the simulator at Rossio, Lisbon (`… location booted clear` undoes it).
+Trip reminders are local notifications at 18:00 in the city the evening
+before a trip; to check a tap without waiting, send a notification with the
+same payload (`{"aps":{"alert":…},"tripId":"<id>"}`) with `xcrun simctl push`.
 
 ## When it syncs
 

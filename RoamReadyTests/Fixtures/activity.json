@@ -1,0 +1,132 @@
+{
+  "items": [
+    {
+      "id": 48,
+      "kind": "STOP_VISITED",
+      "actor": {
+        "userId": "e7ebedab-f183-4f13-8962-e27980e88ffa",
+        "name": "Ali Friend"
+      },
+      "data": {
+        "stopId": "aa1d81e5-5c6d-419e-9eb0-956303942f3d",
+        "placeName": "Gulbenkian Museum"
+      },
+      "text": "Ali Friend visited Gulbenkian Museum",
+      "createdAt": "2026-12-04T17:44:19.803Z"
+    },
+    {
+      "id": 47,
+      "kind": "MEMBER_JOINED",
+      "actor": {
+        "userId": "e7ebedab-f183-4f13-8962-e27980e88ffa",
+        "name": "Ali Friend"
+      },
+      "data": {
+        "role": "EDITOR"
+      },
+      "text": "Ali Friend joined as editor",
+      "createdAt": "2026-12-04T17:44:19.743Z"
+    },
+    {
+      "id": 46,
+      "kind": "STOP_NOTE_CHANGED",
+      "actor": {
+        "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "name": "Sara Owner"
+      },
+      "data": {
+        "stopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+        "removed": false,
+        "placeName": "Belém Tower"
+      },
+      "text": "Sara Owner edited the note on Belém Tower",
+      "createdAt": "2026-12-04T17:44:19.687Z"
+    },
+    {
+      "id": 45,
+      "kind": "STOP_SCHEDULED",
+      "actor": {
+        "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "name": "Sara Owner"
+      },
+      "data": {
+        "stopId": "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+        "dayIndex": 1,
+        "placeName": "Time Out Market"
+      },
+      "text": "Sara Owner moved Time Out Market to day 1",
+      "createdAt": "2026-12-04T17:44:19.683Z"
+    },
+    {
+      "id": 44,
+      "kind": "TRIP_DATES_CHANGED",
+      "actor": {
+        "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "name": "Sara Owner"
+      },
+      "data": {
+        "endDate": "2027-05-13",
+        "startDate": "2027-05-12",
+        "unscheduledStops": 0
+      },
+      "text": "Sara Owner set the dates to 12–13 May",
+      "createdAt": "2026-12-04T17:44:19.677Z"
+    },
+    {
+      "id": 43,
+      "kind": "STOP_ADDED",
+      "actor": {
+        "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "name": "Sara Owner"
+      },
+      "data": {
+        "stopId": "aa1d81e5-5c6d-419e-9eb0-956303942f3d",
+        "placeName": "Gulbenkian Museum"
+      },
+      "text": "Sara Owner added Gulbenkian Museum",
+      "createdAt": "2026-12-04T17:44:19.673Z"
+    },
+    {
+      "id": 42,
+      "kind": "STOP_ADDED",
+      "actor": {
+        "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "name": "Sara Owner"
+      },
+      "data": {
+        "stopId": "af747c3d-46ed-4fa8-83af-a9ffce01d7b0",
+        "placeName": "Belém Tower"
+      },
+      "text": "Sara Owner added Belém Tower",
+      "createdAt": "2026-12-04T17:44:19.666Z"
+    },
+    {
+      "id": 41,
+      "kind": "STOP_ADDED",
+      "actor": {
+        "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "name": "Sara Owner"
+      },
+      "data": {
+        "stopId": "d231f3cc-26b4-4caa-98b7-86457cc59ac8",
+        "placeName": "Time Out Market"
+      },
+      "text": "Sara Owner added Time Out Market",
+      "createdAt": "2026-12-04T17:44:19.662Z"
+    },
+    {
+      "id": 40,
+      "kind": "TRIP_CREATED",
+      "actor": {
+        "userId": "971208be-ea3f-45f3-afd3-875d527cab2d",
+        "name": "Sara Owner"
+      },
+      "data": {
+        "title": "Lisbon long weekend"
+      },
+      "text": "Sara Owner created the trip",
+      "createdAt": "2026-12-04T17:44:19.658Z"
+    }
+  ],
+  "nextBefore": null
+}

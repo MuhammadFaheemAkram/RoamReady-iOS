@@ -17,6 +17,11 @@ nonisolated struct ItineraryPlace: Identifiable, Sendable, Equatable {
     var order: Int
     /// Phase 7A: the fractional sort key that gives that position (the server's order).
     var sortKey: String = ""
+    /// Phase 7B: the day of the trip it's planned for (1 = the first; nil = not scheduled), a note, and where it is.
+    var dayIndex: Int? = nil
+    var note: String? = nil
+    var latitude: Double = 0
+    var longitude: Double = 0
 }
 
 /// A simple trip plan built from saved places. Phase 7A: still edited fully
@@ -28,6 +33,9 @@ nonisolated struct Itinerary: Identifiable, Sendable, Equatable {
     var places: [ItineraryPlace]
     /// Phase 7A: MY role in it: OWNER, EDITOR or VIEWER.
     var role: String = "OWNER"
+    /// Phase 7B: calendar days in the city ("2027-05-12"), both or neither.
+    var startDate: String? = nil
+    var endDate: String? = nil
 
     /// Owners and editors change the trip; viewers only look.
     var canEdit: Bool { role != "VIEWER" }

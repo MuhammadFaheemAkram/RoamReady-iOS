@@ -62,6 +62,14 @@ Previews and tests use `FakeNetworkMonitor`, and only there does the Sync Center
 - **When the server refuses, its copy wins:** a rejection triggers a pull from the start.
 - **The catalog is the server's:** packs replace cities and places, but `isSaved` (mine) is kept, and a saved place that left a pack is detached rather than deleted.
 
+## Phase 7B additions
+
+- **More operations:** `SET_TRIP_DATES`, `SET_STOP_DAY`, `SET_STOP_NOTE` (a nil is sent as `null`). The server's Optimize / Split proposals (MOVE_STOP, SET_STOP_DAY without an opId) become ordinary operations with a fresh opId, applied locally and queued in one save.
+- **More records stored:** trip dates, stop days and notes, and MEMBER changes ("<tripId>:<userId>"). A full pull replaces the members; a deleted trip takes its members with it.
+- **Pull everything once:** `SyncMetadata.storedFieldsVersion` below `currentFieldsVersion` means the cursor skipped fields this version keeps, so the next sync pulls from the start and then records the new version in the same save.
+- **Not through the outbox:** sharing (invites, roles, remove, leave) goes to the server first and is followed by a sync: it changes what other people may do, so it is confirmed before it shows. Account settings are one-field PATCHes, also online only.
+- **Activity** is the server's: re-fetched 4 s after a change to the trip (after the 2 s debounced push).
+
 ## Sign-out
 
-`LocalUserData.clear` deletes my trips and the outbox, unmarks saved places (deleting saved snapshots of places no longer in the catalog), and forgets the pull cursor. Settings warns first if changes are still waiting to send. The downloaded catalog is kept.
+`LocalUserData.clear` deletes my trips, their members (7B) and the outbox, unmarks saved places (deleting saved snapshots of places no longer in the catalog), and forgets the pull cursor. Settings warns first if changes are still waiting to send. The downloaded catalog is kept.

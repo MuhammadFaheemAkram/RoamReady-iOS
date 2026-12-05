@@ -31,6 +31,10 @@ enum Recorded {
     static func decode<T: Decodable>(_ type: T.Type, _ name: String) throws -> T {
         try JSONDecoder().decode(T.self, from: data(name))
     }
+
+    static func decode<T: Decodable>(_ name: String) throws -> T {
+        try JSONDecoder().decode(T.self, from: data(name))
+    }
 }
 
 // MARK: - Pure code

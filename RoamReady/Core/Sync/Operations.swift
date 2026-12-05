@@ -19,6 +19,9 @@ import Foundation
 ///   MOVE_STOP         {stopId, sortKey}
 ///   SET_STOP_VISITED  {stopId, visited, visitedAt?}
 ///   REMOVE_STOP       {stopId}
+///   SET_TRIP_DATES    {tripId, startDate, endDate}  (7B; both null = no dates)
+///   SET_STOP_DAY      {stopId, dayIndex}            (7B; null = not scheduled)
+///   SET_STOP_NOTE     {stopId, note}                (7B; null = no note)
 ///
 /// Each gets a NEW opId (a UUID) here, once, stored with it in the outbox.
 /// A push retried after a timeout sends the same opId, and the server
@@ -32,6 +35,8 @@ nonisolated struct SyncOperation: Sendable, Equatable {
     let json: Data
 
     static let maxTitleLength = 80
+    /// Phase 7B: the API's limit for a stop note.
+    static let maxNoteLength = 500
 
     static func savePlace(_ placeId: String) -> SyncOperation { make("SAVE_PLACE", placeId, ["placeId": placeId]) }
     static func unsavePlace(_ placeId: String) -> SyncOperation { make("UNSAVE_PLACE", placeId, ["placeId": placeId]) }
@@ -63,6 +68,47 @@ nonisolated struct SyncOperation: Sendable, Equatable {
     }
 
     static func removeStop(_ stopId: String) -> SyncOperation { make("REMOVE_STOP", stopId, ["stopId": stopId]) }
+
+    // MARK: Phase 7B
+
+    /// Plain dates ("2027-05-12"), in the trip's CITY. The server wants both
+    /// or neither, so a nil is SENT as null (not left out): "no dates" must
+    /// reach the server.
+    static func setTripDates(tripId: String, startDate: String?, endDate: String?) -> SyncOperation {
+        make("SET_TRIP_DATES", tripId, ["tripId": tripId, "startDate": startDate ?? NSNull(), "endDate": endDate ?? NSNull()])
+    }
+
+    static func setStopDay(stopId: String, dayIndex: Int?) -> SyncOperation {
+        make("SET_STOP_DAY", stopId, ["stopId": stopId, "dayIndex": dayIndex ?? NSNull()])
+    }
+
+    static func setStopNote(stopId: String, note: String?) -> SyncOperation {
+        make("SET_STOP_NOTE", stopId, ["stopId": stopId, "note": note ?? NSNull()])
+    }
+
+    /// An operation the SERVER proposed (/optimize, /split-days answer
+    /// MOVE_STOP / SET_STOP_DAY without an opId). It gets a fresh opId and is
+    /// pushed like our own: the server only suggests, the traveller decides.
+    /// nil for a kind this version doesn't know (not applied, not sent).
+    static func fromProposal(_ proposal: ProposedOperation) -> SyncOperation? {
+        switch proposal.type {
+        case "MOVE_STOP":
+            guard let sortKey = proposal.sortKey else { return nil }
+            return moveStop(stopId: proposal.stopId, sortKey: sortKey)
+        case "SET_STOP_DAY":
+            return setStopDay(stopId: proposal.stopId, dayIndex: proposal.dayIndex)
+        default:
+            return nil
+        }
+    }
+
+    /// A stop note as the API accepts it: trimmed, at most 500 characters, nil when empty.
+    static func cleanNote(_ note: String?) -> String? {
+        guard let note else { return nil }
+        let clean = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNoteLength))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return clean.isEmpty ? nil : clean
+    }
 
     /// A trip title as the API accepts it: trimmed, at most 80 characters.
     static func cleanTitle(_ title: String) -> String {
